@@ -1,6 +1,9 @@
 window.enrollInternship = async function(internshipId, refInputId) {
   const sb = window.sb;
-  if (!sb) return;
+  if (!sb) {
+    alert("System load ho raha hai, 2 second baad dobara click karein.");
+    return;
+  }
 
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
@@ -9,7 +12,7 @@ window.enrollInternship = async function(internshipId, refInputId) {
     return;
   }
 
-  const referralCode = document.getElementById(refInputId)?.value.trim() || null;
+  const referralCode = refInputId ? (document.getElementById(refInputId)?.value.trim() || null) : null;
 
   try {
     const { data: orderData, error } = await sb.functions.invoke("create-razorpay-order", {
@@ -56,15 +59,28 @@ window.enrollInternship = async function(internshipId, refInputId) {
     rzp.open();
   } catch (err) {
     console.error(err);
-    alert("Kuch technical samasya aayi, dobara koshish karein.");
+    alert("Technical error: " + err.message);
   }
 };
 
-(() => {
-  const sb = window.sb;
+document.addEventListener("DOMContentLoaded", () => {
   const list = document.getElementById("list");
-  if (!sb || !list) return;
+  if (!list) return;
 
+  let attempts = 0;
+  const timer = setInterval(() => {
+    attempts++;
+    if (window.sb) {
+      clearInterval(timer);
+      loadInternships(window.sb, list);
+    } else if (attempts > 30) {
+      clearInterval(timer);
+      list.textContent = "Error: Supabase client (window.sb) initialize nahi hua. config.js check karein.";
+    }
+  }, 100);
+});
+
+async function loadInternships(sb, list) {
   const el = (tag, text, cls) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -80,14 +96,13 @@ window.enrollInternship = async function(internshipId, refInputId) {
     return p;
   };
 
-  (async () => {
+  try {
     const { data: internships, error } = await sb
       .from("internships")
-      .select("*")
-      .order("created_at", { ascending: false });
+      .select("*");
 
     if (error) {
-      list.replaceChildren(el("p", "Internships load nahi ho payi: " + error.message));
+      list.replaceChildren(el("p", "Database Error: " + error.message));
       return;
     }
 
@@ -96,7 +111,6 @@ window.enrollInternship = async function(internshipId, refInputId) {
       return;
     }
 
-    // Check agar user login hai aur pehle se enroll hai
     let enrolledIds = new Set();
     const { data: { session } } = await sb.auth.getSession();
     if (session) {
@@ -146,5 +160,7 @@ window.enrollInternship = async function(internshipId, refInputId) {
 
       return card;
     }));
-  })();
-})();
+  } catch (e) {
+    list.replaceChildren(el("p", "Script Error: " + e.message));
+  }
+}
