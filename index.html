@@ -3,197 +3,441 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StudentSeva.in | बिहार के छात्रों के लिए इंटर्नशिप और सर्टिफिकेट वेरिफिकेशन</title>
-<meta name="description" content="बिहार के ग्रेजुएशन छात्रों के लिए ऑनलाइन इंटर्नशिप ट्रेनिंग, रोज़ का लॉगबुक, अटेंडेंस और Certificate ID से सर्टिफिकेट वेरिफिकेशन। कॉलेज QR स्कैन करके तुरंत जाँच सकता है।">
+<title>StudentSeva.in | बिहार के छात्रों के लिए ऑनलाइन इंटर्नशिप और सर्टिफिकेट वेरिफिकेशन</title>
+<meta name="description" content="बिहार के ग्रेजुएशन (B.A, B.Sc, B.Com, BCA) छात्रों के लिए ऑनलाइन इंटर्नशिप ट्रेनिंग, दैनिक लॉगबुक, और QR/Certificate ID से तुरंत सर्टिफिकेट वेरिफिकेशन पोर्टल।">
 <link rel="canonical" href="https://studentseva.in/">
 <meta name="theme-color" content="#0f2a43">
-<meta property="og:title" content="StudentSeva.in | इंटर्नशिप सर्टिफिकेट वेरिफिकेशन">
-<meta property="og:description" content="Certificate ID से इंटर्नशिप सर्टिफिकेट तुरंत वेरिफाई करें।">
+<meta property="og:title" content="StudentSeva.in | बिहार छात्र इंटर्नशिप एवं सर्टिफिकेट वेरिफिकेशन पोर्टल">
+<meta property="og:description" content="ऑनलाइन इंटर्नशिप ट्रेनिंग, रोज़ की लॉगबुक और Certificate ID से तुरंत ऑनलाइन वेरिफिकेशन।">
 <meta property="og:url" content="https://studentseva.in/">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="assets/style.css">
-<style>
-.cta-row{display:flex;flex-wrap:wrap;gap:.7rem;margin:0 0 1.6rem}
-a.btn-link{display:inline-block;text-decoration:none;color:#fff}
-.btn.btn-light{background:#fff;color:var(--ink)}
-.btn.btn-light:hover{background:#e8f0ee}
-nav a.navbtn,nav a.navbtn:hover{color:#fff;background:var(--brand);padding:.45rem 1rem;border-radius:8px}
-.lead{font-size:1.1rem;max-width:70ch}
-.alt{background:#fff;border-block:1px solid var(--line)}
-details{border-bottom:1px solid var(--line);padding:.8rem 0}
-summary{cursor:pointer;font-weight:700}
-details p{margin:.6rem 0 0;color:var(--muted)}
-.cta-band{background:var(--ink);color:#fff;text-align:center}
-.cta-band p{color:#cfe0ea;max-width:60ch;margin:0 auto 1.2rem}
-.cta-band .cta-row{justify-content:center;margin:0}
-.docs{columns:2 260px;padding-left:1.2rem}
-.docs li{margin-bottom:.4rem}
-</style>
-<script src="assets/config.js"></script>
-<script src="assets/verify.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"StudentSeva","url":"https://studentseva.in/","description":"बिहार के छात्रों के लिए इंटर्नशिप ट्रेनिंग और सर्टिफिकेट वेरिफिकेशन पोर्टल।","areaServed":"Bihar, India"}
+{
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  "name": "StudentSeva.in",
+  "url": "https://studentseva.in/",
+  "description": "बिहार के स्नातक छात्रों के लिए ऑनलाइन इंटर्नशिप प्रशिक्षण और सर्टिफिकेट वेरिफिकेशन पोर्टल।",
+  "areaServed": "Bihar, India",
+  "parentOrganization": {
+    "@type": "Organization",
+    "name": "M/S DIGITAL SEVA ENTERPRISES",
+    "identifier": "UDYAM-BR-10-0039996"
+  }
+}
 </script>
+<style>
+  :root {
+    --brand: #0f2a43;
+    --brand-dark: #091b2c;
+    --accent: #0d7a6c;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --line: #dbe4ee;
+    --text: #162432;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 1rem; }
+
+  /* Top Portal Header */
+  .top-banner { background: linear-gradient(135deg, #0f2a43 0%, #0d5c63 100%); color: #fff; padding: 1.1rem 0; border-bottom: 3px solid #f59e0b; }
+  .banner-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .brand-box { display: flex; align-items: center; gap: 0.85rem; text-decoration: none; color: #fff; }
+  .brand-icon { width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--brand); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.35rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2); flex-shrink: 0; }
+  .brand-title { font-size: 1.45rem; font-weight: 800; line-height: 1.2; margin: 0; }
+  .brand-title span { color: #5eead4; }
+  .brand-sub { font-size: 0.85rem; color: #cbd5e1; margin: 0.15rem 0 0; }
+  .header-btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .h-btn { padding: 0.55rem 1rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+  .h-btn-gold { background: #f59e0b; color: #111827; }
+  .h-btn-white { background: #fff; color: var(--brand); }
+
+  /* Navigation Bar */
+  nav.main-nav { background: #1e293b; color: #fff; }
+  nav.main-nav .wrap { display: flex; flex-wrap: wrap; gap: 0.2rem; padding: 0.45rem 1rem; }
+  nav.main-nav a { color: #f8fafc; text-decoration: none; font-size: 0.9rem; font-weight: 600; padding: 0.45rem 0.85rem; border-radius: 6px; transition: background 0.2s; }
+  nav.main-nav a:hover { background: rgba(255,255,255,0.12); }
+
+  /* Ticker Bar */
+  .ticker-bar { background: #fff; border-bottom: 1px solid var(--line); padding: 0.5rem 0; font-size: 0.9rem; }
+  .ticker-inner { display: flex; align-items: center; gap: 0.7rem; overflow: hidden; }
+  .ticker-tag { background: #dc2626; color: #fff; font-weight: 800; font-size: 0.78rem; padding: 0.2rem 0.65rem; border-radius: 5px; white-space: nowrap; }
+  .ticker-text { color: #1e293b; font-weight: 600; }
+
+  /* Quick Top Strip + Instant Verify */
+  .top-tools { padding: 1.3rem 0 0.5rem; }
+  .verify-box { background: #fff; border: 2px solid #0d7a6c; border-radius: 12px; padding: 1.25rem; box-shadow: 0 4px 14px rgba(15,42,67,0.06); }
+  .verify-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem; }
+  .verify-head h2 { margin: 0; font-size: 1.15rem; color: var(--brand); }
+  .verify-badge { background: #dcfce7; color: #166534; font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 99px; }
+  .verify-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .verify-row input { flex: 1; min-width: 240px; padding: 0.75rem 0.9rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.98rem; }
+  .verify-row input:focus { outline: none; border-color: var(--accent); }
+  .verify-row button { padding: 0.75rem 1.4rem; background: var(--accent); color: #fff; border: 0; border-radius: 8px; font-weight: 700; font-size: 0.98rem; cursor: pointer; }
+  .verify-row button:hover { background: #0a6357; }
+  #verify-result { margin-top: 1rem; padding: 1rem; border-radius: 8px; font-size: 0.94rem; }
+  .v-ok { background: #f0fdf4; border: 1.5px solid #22c55e; color: #14532d; }
+  .v-err { background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; }
+
+  /* Colorful Portal Action Tiles (JameenSeva Style) */
+  .section-title { text-align: center; margin: 1.8rem 0 1.1rem; }
+  .section-title h2 { margin: 0; font-size: 1.45rem; color: var(--brand); }
+  .section-title p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
+
+  .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 1rem; margin-bottom: 1.8rem; }
+  .p-tile { border-radius: 12px; padding: 1.25rem; color: #fff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: transform 0.18s ease; }
+  .p-tile:hover { transform: translateY(-3px); }
+  .p-tile h3 { margin: 0 0 0.45rem; font-size: 1.12rem; display: flex; align-items: center; gap: 0.45rem; }
+  .p-tile p { margin: 0 0 1rem; font-size: 0.88rem; opacity: 0.94; line-height: 1.45; }
+  .p-tile a.tile-btn { align-self: flex-start; background: rgba(255,255,255,0.95); color: #0f172a; text-decoration: none; font-weight: 800; font-size: 0.84rem; padding: 0.45rem 0.9rem; border-radius: 6px; }
+  .p-tile a.tile-btn:hover { background: #fff; }
+
+  .bg-green { background: linear-gradient(135deg, #059669, #047857); }
+  .bg-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+  .bg-teal { background: linear-gradient(135deg, #0d9488, #0f766e); }
+  .bg-orange { background: linear-gradient(135deg, #ea580c, #c2410c); }
+  .bg-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+  .bg-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+  .bg-amber { background: linear-gradient(135deg, #d97706, #b45309); }
+  .bg-navy { background: linear-gradient(135deg, #1e3a8a, #172554); }
+
+  /* Trust Strip */
+  .trust-strip { background: #0f766e; color: #fff; border-radius: 10px; padding: 0.85rem 1rem; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 0.8rem; font-weight: 700; font-size: 0.9rem; margin-bottom: 1.8rem; text-align: center; }
+
+  /* White Feature Cards */
+  .white-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.8rem; }
+  .w-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1.3rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+  .w-card h3 { margin: 0 0 0.5rem; color: var(--brand); font-size: 1.08rem; }
+  .w-card p { margin: 0 0 0.9rem; color: var(--muted); font-size: 0.9rem; }
+  .w-btn { display: inline-block; padding: 0.48rem 0.95rem; border-radius: 6px; font-size: 0.85rem; font-weight: 700; text-decoration: none; color: #fff; }
+
+  /* Quick Pill Links */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-bottom: 2rem; }
+  .pill-link { background: #fff; border: 1px solid var(--line); color: var(--brand); text-decoration: none; padding: 0.45rem 0.9rem; border-radius: 99px; font-size: 0.86rem; font-weight: 700; }
+  .pill-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Steps & Info Box */
+  .info-panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .info-panel h2 { margin: 0 0 0.8rem; color: var(--brand); font-size: 1.3rem; border-left: 4px solid var(--accent); padding-left: 0.7rem; }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; }
+  .step-item { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 0.95rem; }
+  .step-num { display: inline-block; background: var(--brand); color: #fff; font-weight: 800; font-size: 0.78rem; padding: 0.15rem 0.55rem; border-radius: 5px; margin-bottom: 0.4rem; }
+
+  /* FAQ */
+  details { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 0.6rem; }
+  summary { cursor: pointer; font-weight: 700; color: var(--brand); }
+  details p { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.93rem; }
+
+  /* Ad Slot */
+  .ad-slot { background: #fff; border: 1px dashed #cbd5e1; color: #94a3b8; text-align: center; padding: 0.9rem; border-radius: 8px; margin: 1.2rem 0; font-size: 0.82rem; }
+
+  /* Footer */
+  footer { background: var(--brand-dark); color: #cbd5e1; padding: 2rem 0; margin-top: 2.5rem; font-size: 0.88rem; text-align: center; }
+  footer a { color: #5eead4; margin: 0 0.65rem; text-decoration: none; font-weight: 600; }
+</style>
 </head>
 <body>
-<a class="skip" href="#main">Main content par jayein</a>
 
-<header><div class="wrap">
-  <a class="logo" href="./">Student<span>Seva</span></a>
-  <nav aria-label="Main">
-    <a href="internships.html">Internships</a>
-    <a href="#verify">Verify</a>
-    <a href="about.html">About</a>
-    <a href="contact.html">Contact</a>
-    <a class="navbtn" href="login.html">Login / Register</a>
-  </nav>
-</div></header>
-
-<main id="main">
-
-<section class="hero"><div class="wrap">
-  <h1>असली इंटर्नशिप, और एक ID से जाँचा जाने वाला सर्टिफिकेट</h1>
-  <p>बिहार के ग्रेजुएशन छात्रों के लिए ऑनलाइन इंटर्नशिप ट्रेनिंग। रोज़ का काम लॉगबुक में, मेंटर की मंज़ूरी, और अंत में ऐसा सर्टिफिकेट जिसे आपका कॉलेज QR स्कैन करके तुरंत जाँच ले।</p>
-  <div class="cta-row">
-    <a class="btn btn-link" href="internships.html">इंटर्नशिप देखें</a>
-    <a class="btn btn-link btn-light" href="login.html">Login / Register</a>
-  </div>
-  <div class="verify" id="verify">
-    <form id="verify-form" novalidate>
-      <label for="cert-id">सर्टिफिकेट जाँचें: Certificate ID डालें</label>
-      <div class="row">
-        <input id="cert-id" name="cert-id" type="text" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
-        <button class="btn" type="submit">Verify karein</button>
+<!-- TOP PORTAL BANNER -->
+<header class="top-banner">
+  <div class="wrap banner-inner">
+    <a href="./" class="brand-box">
+      <div class="brand-icon">SS</div>
+      <div>
+        <div class="brand-title">Student<span>Seva</span>.in — छात्र इंटर्नशिप एवं सर्टिफिकेट पोर्टल</div>
+        <p class="brand-sub">बिहार के ग्रेजुएशन (UG) छात्रों के लिए ऑनलाइन ट्रेनिंग, लॉगबुक और QR-Verified सर्टिफिकेट</p>
       </div>
-    </form>
-    <div id="verify-result" role="status" aria-live="polite" hidden></div>
+    </a>
+    <div class="header-btns">
+      <a href="internships.html" class="h-btn h-btn-gold">🎓 इंटर्नशिप बैच देखें</a>
+      <a href="login.html" class="h-btn h-btn-white">🔐 Login / Register</a>
+    </div>
   </div>
-</div></section>
+</header>
 
-<section><div class="wrap">
-  <div class="grid">
-    <article class="card"><h3>हर सर्टिफिकेट की अपनी ID</h3><p>लंबी, यादृच्छिक Certificate ID और QR कोड। अंदाज़े से कोई दूसरा सर्टिफिकेट नहीं खोल सकता।</p></article>
-    <article class="card"><h3>रोज़ का लॉगबुक</h3><p>आप हर दिन जो काम करते हैं, वह लिखते हैं और मेंटर उसे मंज़ूर करता है।</p></article>
-    <article class="card"><h3>75% उपस्थिति की शर्त</h3><p>उपस्थिति मंज़ूर हुए लॉग से बनती है, सिर्फ़ एक क्लिक से नहीं।</p></article>
-    <article class="card"><h3>सुरक्षित भुगतान</h3><p>भुगतान Razorpay से होता है। आपके कार्ड या UPI की जानकारी हमारे पास नहीं आती।</p></article>
+<!-- NAVIGATION BAR -->
+<nav class="main-nav" aria-label="Primary Navigation">
+  <div class="wrap">
+    <a href="./">🏠 Home</a>
+    <a href="internships.html">📚 Internships</a>
+    <a href="dashboard.html">📊 Student Dashboard</a>
+    <a href="logbook.html">📝 Daily Logbook</a>
+    <a href="#verify">✅ Verify Certificate</a>
+    <a href="about.html">ℹ️ About Us</a>
+    <a href="contact.html">📞 Contact</a>
   </div>
-</div></section>
+</nav>
 
-<div class="ad-slot" aria-label="विज्ञापन">Ad slot 1 (AdSense approval ke baad code yahan)</div>
-
-<section class="alt"><div class="wrap">
-  <h2>StudentSeva क्या है</h2>
-  <p class="lead">StudentSeva.in एक ऑनलाइन पोर्टल है जहाँ बिहार के ग्रेजुएशन के छात्र अपने पाठ्यक्रम की इंटर्नशिप पूरी कर सकते हैं। आज कई विश्वविद्यालयों में इंटर्नशिप या प्रोजेक्ट वर्क ज़रूरी है, लेकिन छोटे शहरों और कस्बों के छात्रों के लिए सही जगह, सही गाइडेंस और भरोसेमंद सर्टिफिकेट मिलना मुश्किल होता है।</p>
-  <p>हम इस कमी को भरते हैं। यहाँ इंटर्नशिप का मतलब सिर्फ़ कागज़ नहीं है। हर छात्र को असली टास्क मिलते हैं, उसका रोज़ का रिकॉर्ड रखा जाता है, और सर्टिफिकेट तभी बनता है जब काम पूरा हो और मेंटर उसे मंज़ूर करे। कॉलेज के लिए इसका फ़ायदा यह है कि वह सर्टिफिकेट की सच्चाई खुद ऑनलाइन जाँच सकता है।</p>
-  <p>इस पोर्टल को M/S DIGITAL SEVA ENTERPRISES (उद्यम पंजीकरण: UDYAM-BR-10-0039996) चलाता है, और इसके संस्थापक Er. चन्द्रवीर यादव हैं। विस्तार से जानने के लिए <a href="about.html">हमारे बारे में</a> पेज देखें।</p>
-</div></section>
-
-<section><div class="wrap">
-  <h2>छात्रों को क्या मिलता है</h2>
-  <div class="grid">
-    <article class="card"><h3>प्रोजेक्ट आधारित काम</h3><p>डिजिटल मार्केटिंग और सोशल मीडिया मैनेजमेंट जैसे विषयों में मेंटर के दिए टास्क, जिन्हें आप घर बैठे ऑनलाइन पूरा करते हैं।</p></article>
-    <article class="card"><h3>अपना डैशबोर्ड</h3><p>लॉगिन करके अपनी प्रोफ़ाइल, चुनी हुई इंटर्नशिप, भुगतान की स्थिति और काम का हाल एक जगह देखें।</p></article>
-    <article class="card"><h3>लॉगबुक और अटेंडेंस</h3><p>हर दिन का काम लिखें। हर एंट्री का हाल दिखता है: जाँच बाकी, मंज़ूर या अस्वीकार, और अस्वीकार होने पर मेंटर की टिप्पणी।</p></article>
-    <article class="card"><h3>दस्तावेज़ों का पूरा सेट</h3><p>ऑफ़र लेटर, अटेंडेंस रिपोर्ट, लॉगबुक, रिपोर्ट और सर्टिफिकेट, जो कॉलेज में जमा करने के काम आते हैं।</p></article>
-    <article class="card"><h3>घर बैठे, फ़ोन से</h3><p>आवेदन, भुगतान और लॉगबुक सब मोबाइल से हो जाता है। साइबर कैफ़े के चक्कर नहीं।</p></article>
-    <article class="card"><h3>साफ़ नियम</h3><p>फ़ीस किस चीज़ की है और रिफ़ंड कब मिलेगा, यह भुगतान से पहले लिखा होता है। देखें <a href="refund-policy.html">रिफ़ंड नीति</a>।</p></article>
+<!-- LIVE NEWS TICKER -->
+<div class="ticker-bar">
+  <div class="wrap ticker-inner">
+    <span class="ticker-tag">नया अपडेट</span>
+    <div class="ticker-text">
+      <marquee behavior="scroll" direction="left" scrollamount="5">
+        🎓 बिहार के B.A., B.Sc., B.Com. और BCA छात्रों के लिए नए ऑनलाइन इंटर्नशिप बैच शुरू | ✅ रोज़ की ऑनलाइन लॉगबुक और 75% उपस्थिति पूरी कर पाएं QR-Verified सर्टिफिकेट | 🔍 कॉलेज और नोडल ऑफ़िसर नीचे दिए बॉक्स से सर्टिफिकेट तुरंत वेरिफाई कर सकते हैं।
+      </marquee>
+    </div>
   </div>
-</div></section>
+</div>
 
-<section class="alt"><div class="wrap">
-  <h2>कैसे काम करता है</h2>
-  <ol class="steps">
-    <li><strong>रजिस्टर करें।</strong> ईमेल से अकाउंट बनाएँ और अपनी जानकारी भरें: नाम, रोल नंबर, कॉलेज, सेशन, सेमेस्टर और विषय।</li>
-    <li><strong>इंटर्नशिप चुनें।</strong> <a href="internships.html">इंटर्नशिप पेज</a> पर विषय, अवधि, घंटे, क्रेडिट और फ़ीस देखकर अपना प्रोग्राम चुनें।</li>
-    <li><strong>भुगतान करें।</strong> Razorpay से फ़ीस जमा करें। भुगतान सफल होने के बाद ही आपकी इंटर्नशिप डैशबोर्ड में दिखती है।</li>
-    <li><strong>रोज़ काम करें।</strong> बैच की अवधि में हर दिन का काम लॉगबुक में लिखें। मेंटर उसे मंज़ूर करता है और उसी से आपकी उपस्थिति बनती है।</li>
-    <li><strong>रिपोर्ट जमा करें।</strong> इंटर्नशिप के अंत में अपनी रिपोर्ट और अपने कॉलेज का कंसेंट लेटर अपलोड करें।</li>
-    <li><strong>सर्टिफिकेट पाएँ।</strong> भुगतान, 75% उपस्थिति, रिपोर्ट और मंज़ूरी पूरी होने पर सर्टिफिकेट जारी होता है, जिस पर Certificate ID और QR कोड होता है।</li>
-  </ol>
-</div></section>
+<main class="wrap">
 
-<section><div class="wrap">
-  <h2>आपको कौन-कौन से दस्तावेज़ मिलेंगे</h2>
-  <ul class="docs">
-    <li><strong>ऑफ़र लेटर:</strong> भुगतान होते ही, जिसमें आपकी इंटर्नशिप की तारीख़ें और विषय लिखे होते हैं।</li>
-    <li><strong>कंसेंट लेटर:</strong> यह आपका कॉलेज देता है। आप उसे यहाँ अपलोड करते हैं।</li>
-    <li><strong>अटेंडेंस रिपोर्ट:</strong> मंज़ूर हुई लॉगबुक एंट्री के आधार पर।</li>
-    <li><strong>लॉगबुक:</strong> आपके रोज़ के काम का रिकॉर्ड।</li>
-    <li><strong>रिपोर्ट:</strong> आपकी जमा की हुई इंटर्नशिप रिपोर्ट।</li>
-    <li><strong>सर्टिफिकेट:</strong> Certificate ID और QR कोड के साथ।</li>
-  </ul>
-  <p>ये सब आपके कॉलेज के इंटर्नशिप नोडल ऑफ़िसर के पास जमा करने के लिए होते हैं। कॉलेज को कौन-से दस्तावेज़ चाहिए, यह हर कॉलेज के नियम पर निर्भर है, इसलिए पहले अपने कॉलेज से पूछ लें।</p>
-</div></section>
+  <!-- INSTANT CERTIFICATE VERIFICATION BOX -->
+  <section class="top-tools" id="verify">
+    <div class="verify-box">
+      <div class="verify-head">
+        <h2>🔍 सर्टिफिकेट ऑनलाइन वेरिफिकेशन (College / Nodal Officer Portal)</h2>
+        <span class="verify-badge">● Live Database Verification</span>
+      </div>
+      <form id="verify-form" novalidate>
+        <div class="verify-row">
+          <input id="cert-id" type="text" autocomplete="off" placeholder="Certificate No (जैसे: BDS/INT/2026/...) या Verification ID डालें" required>
+          <button type="submit" id="v-btn">Verify Certificate →</button>
+        </div>
+      </form>
+      <div id="verify-result" role="status" aria-live="polite" hidden></div>
+    </div>
+  </section>
 
-<section class="alt"><div class="wrap">
-  <h2>कॉलेज और नोडल ऑफ़िसर के लिए</h2>
-  <p class="lead">किसी छात्र ने सर्टिफिकेट जमा किया है तो उसकी सच्चाई आप खुद जाँच सकते हैं, हमसे पूछने की ज़रूरत नहीं।</p>
-  <ol class="steps">
-    <li>सर्टिफिकेट पर छपा QR कोड स्कैन करें, या ऊपर के बॉक्स में Certificate ID डालें।</li>
-    <li>स्क्रीन पर सर्टिफिकेट नंबर, छात्र का नाम, कॉलेज, विश्वविद्यालय, सेशन, कोर्स, इंटर्नशिप का विषय, अवधि, घंटे, क्रेडिट और जारी होने की तारीख़ दिखेगी।</li>
-    <li>इसे सर्टिफिकेट के प्रिंट से मिलाएँ। मेल न खाए या रिकॉर्ड न मिले तो सर्टिफिकेट को स्वीकार न करें और हमें <a href="contact.html">बताएँ</a>।</li>
-  </ol>
-  <p>वेरिफिकेशन पेज पर छात्र की जन्मतिथि, पता, फ़ोन और ईमेल नहीं दिखते। हमारे सर्टिफिकेट को मानना या न मानना आपके विश्वविद्यालय के नियमों पर निर्भर है।</p>
-</div></section>
-
-<div class="ad-slot" aria-label="विज्ञापन">Ad slot 2</div>
-
-<section><div class="wrap">
-  <h2>हमारे नियम</h2>
-  <div class="grid">
-    <article class="card"><h3>बिना काम, कोई सर्टिफिकेट नहीं</h3><p>सर्टिफिकेट तभी जारी होता है जब भुगतान, उपस्थिति, रिपोर्ट और मेंटर की मंज़ूरी, चारों पूरे हों। फ़ीस सर्टिफिकेट की क़ीमत नहीं, प्रशिक्षण की है।</p></article>
-    <article class="card"><h3>आपका डेटा सुरक्षित</h3><p>आपकी निजी जानकारी सिर्फ़ आप और एडमिन देख सकते हैं। विस्तार <a href="privacy-policy.html">प्राइवेसी पॉलिसी</a> में है।</p></article>
-    <article class="card"><h3>सच्चे दावे</h3><p>हम किसी विश्वविद्यालय, UGC, AICTE या सरकारी संस्था से जुड़ाव का दावा तभी करेंगे जब हमारे पास लिखित अनुमति हो। देखें <a href="disclaimer.html">अस्वीकरण</a>।</p></article>
-    <article class="card"><h3>रद्द होने पर</h3><p>जाली जानकारी या कॉपी किए काम पर सर्टिफिकेट रद्द हो सकता है। विवरण <a href="terms.html">नियम और शर्तें</a> में है।</p></article>
+  <!-- COLORFUL ACTION CARDS GRID (JAMEENSEVA PORTAL STYLE) -->
+  <div class="section-title">
+    <h2>छात्र एवं कॉलेज सेवाएं — त्वरित लिंक (Quick Services)</h2>
+    <p>अपनी आवश्यकता के अनुसार नीचे दिए गए विकल्प पर क्लिक करें</p>
   </div>
-</div></section>
 
-<section class="alt"><div class="wrap">
-  <h2>साइबर कैफ़े और स्टूडेंट पार्टनर</h2>
-  <p class="lead">अगर आप साइबर कैफ़े चलाते हैं या आपके पास छात्रों का नेटवर्क है, तो पार्टनर बनकर अपने कोड से छात्रों को StudentSeva तक पहुँचा सकते हैं।</p>
-  <ul>
-    <li>हर पार्टनर को अपना रेफ़र कोड और लिंक मिलता है।</li>
-    <li>पार्टनर को सिर्फ़ गिनती और कमाई का हिसाब दिखता है, छात्र का नाम, फ़ोन या कोई निजी डेटा नहीं।</li>
-    <li>कमाई तभी पक्की होती है जब छात्र का भुगतान सफल हो जाए।</li>
-    <li>पार्टनर डैशबोर्ड और निकासी की सुविधा जल्द शुरू हो रही है। कमीशन की दर और शर्तें पार्टनर बनते समय बताई जाती हैं।</li>
-  </ul>
-  <p>पार्टनर बनने के लिए <a href="contact.html">हमसे संपर्क करें</a>।</p>
-</div></section>
+  <section class="portal-grid">
+    <article class="p-tile bg-green">
+      <div>
+        <h3>🎓 उपलब्ध इंटर्नशिप बैच</h3>
+        <p>विषय, अवधि (Weeks), कुल घंटे (Hours), क्रेडिट और फ़ीस देखकर अपना पसंदीदा इंटर्नशिप बैच चुनें।</p>
+      </div>
+      <a href="internships.html" class="tile-btn">बैच देखें और आवेदन करें →</a>
+    </article>
 
-<section><div class="wrap">
-  <h2>अक्सर पूछे जाने वाले सवाल</h2>
-  <details><summary>क्या यह सर्टिफिकेट मेरे कॉलेज में मान्य होगा?</summary>
-    <p>यह आपके कॉलेज और विश्वविद्यालय के नियमों पर निर्भर करता है। हम इसकी गारंटी नहीं देते। भुगतान से पहले अपने कॉलेज के इंटर्नशिप नोडल ऑफ़िसर से पूछ लें कि कौन-से सर्टिफिकेट स्वीकार होते हैं।</p></details>
-  <details><summary>क्या फ़ीस देने पर सर्टिफिकेट पक्का मिलता है?</summary>
-    <p>नहीं। फ़ीस प्रशिक्षण और प्लेटफ़ॉर्म की है। सर्टिफिकेट तब मिलता है जब आप रोज़ का काम करें, 75% उपस्थिति पूरी करें, रिपोर्ट जमा करें और मेंटर काम को मंज़ूर करे।</p></details>
-  <details><summary>क्या रोज़ काम करना पड़ेगा?</summary>
-    <p>हाँ। लॉगबुक और उपस्थिति आपके रोज़ के काम पर आधारित हैं। जिस दिन का लॉग मेंटर मंज़ूर करता है, वही दिन उपस्थिति में गिना जाता है।</p></details>
-  <details><summary>कंसेंट लेटर कौन देता है?</summary>
-    <p>कंसेंट लेटर आपका कॉलेज देता है, हम नहीं। आप उसे लेकर यहाँ अपलोड करते हैं, और कॉलेज के इंटर्नशिप नोडल ऑफ़िसर को भी सूचित करना होता है।</p></details>
-  <details><summary>भुगतान कैसे होता है और क्या यह सुरक्षित है?</summary>
-    <p>भुगतान Razorpay के ज़रिए होता है, जिसमें आपके कार्ड, UPI या बैंक की जानकारी हमारे पास नहीं आती। सफल भुगतान के बाद ही इंटर्नशिप आपके डैशबोर्ड में खुलती है।</p></details>
-  <details><summary>रिफ़ंड कब मिलता है?</summary>
-    <p>इंटर्नशिप शुरू होने से पहले कैंसल करने पर पूरी फ़ीस वापस होती है। शुरू होने के बाद रिफ़ंड नहीं होता। दोहरे भुगतान या हमारी तरफ़ से रद्द होने पर भी पूरा रिफ़ंड मिलता है। पूरे नियम <a href="refund-policy.html">रिफ़ंड नीति</a> में हैं।</p></details>
-  <details><summary>सर्टिफिकेट की जाँच कैसे करें?</summary>
-    <p>सर्टिफिकेट पर लिखी Certificate ID को इसी पेज के ऊपर वाले बॉक्स में डालें, या QR कोड स्कैन करें।</p></details>
-  <details><summary>18 साल से कम उम्र का छात्र रजिस्टर कर सकता है?</summary>
-    <p>हाँ, पर माता-पिता या अभिभावक की जानकारी और सहमति से रजिस्ट्रेशन और भुगतान होना चाहिए।</p></details>
-</div></section>
+    <article class="p-tile bg-blue">
+      <div>
+        <h3>🔐 नया रजिस्ट्रेशन / लॉगिन</h3>
+        <p>नया छात्र अकाउंट बनाएं या अपने ईमेल और पासवर्ड से पोर्टल पर लॉगिन करें।</p>
+      </div>
+      <a href="login.html" class="tile-btn">Login / Register करें →</a>
+    </article>
 
-<section class="cta-band"><div class="wrap">
-  <h2>अपनी इंटर्नशिप आज ही शुरू करें</h2>
-  <p>अकाउंट बनाएँ, इंटर्नशिप चुनें और रोज़ के काम से अपना सर्टिफिकेट कमाएँ।</p>
-  <div class="cta-row">
-    <a class="btn btn-link btn-light" href="login.html">Register karein</a>
-    <a class="btn btn-link btn-light" href="internships.html">इंटर्नशिप देखें</a>
+    <article class="p-tile bg-purple">
+      <div>
+        <h3>📊 मेरा छात्र डैशबोर्ड</h3>
+        <p>अपनी प्रोफ़ाइल, नामांकित कोर्स, Razorpay भुगतान स्थिति और सर्टिफिकेट का स्टेटस देखें।</p>
+      </div>
+      <a href="dashboard.html" class="tile-btn">Dashboard खोलें →</a>
+    </article>
+
+    <article class="p-tile bg-orange">
+      <div>
+        <h3>📝 दैनिक लॉगबुक (Logbook)</h3>
+        <p>हर दिन के ट्रेनिंग कार्य (Activity) दर्ज करें, मेंटर का रिमार्क देखें और फाइनल रिपोर्ट जमा करें।</p>
+      </div>
+      <a href="logbook.html" class="tile-btn">लॉगबुक भरें →</a>
+    </article>
+
+    <article class="p-tile bg-teal">
+      <div>
+        <h3>✅ सर्टिफिकेट वेरिफाई करें</h3>
+        <p>QR कोड या Certificate ID से छात्र का नाम, कॉलेज, रोल नंबर और जारी तिथि की सच्चाई जाँचें।</p>
+      </div>
+      <a href="#verify" class="tile-btn" onclick="document.getElementById('cert-id').focus()">अभी जाँचें →</a>
+    </article>
+
+    <article class="p-tile bg-red">
+      <div>
+        <h3>👤 छात्र प्रोफ़ाइल अपडेट</h3>
+        <p>सर्टिफिकेट पर सही नाम, कॉलेज, विश्वविद्यालय, सेशन और रोल नंबर प्रिंट कराने के लिए प्रोफ़ाइल भरें।</p>
+      </div>
+      <a href="profile.html" class="tile-btn">Profile अपडेट करें →</a>
+    </article>
+
+    <article class="p-tile bg-amber">
+      <div>
+        <h3>🏪 साइबर कैफ़े पार्टनर</h3>
+        <p>अपने साइबर कैफ़े या छात्र नेटवर्क से छात्रों को जोड़ें और हर सफल नामांकन पर कमीशन पाएं।</p>
+      </div>
+      <a href="contact.html" class="tile-btn">पार्टनर बनें →</a>
+    </article>
+
+    <article class="p-tile bg-navy">
+      <div>
+        <h3>📜 नियम, शर्तें और रिफ़ंड</h3>
+        <p>75% उपस्थिति नियम, दस्तावेज़ों की सूची, प्राइवेसी पॉलिसी और रिफ़ंड के स्पष्ट नियम पढ़ें।</p>
+      </div>
+      <a href="terms.html" class="tile-btn">नियम पढ़ें →</a>
+    </article>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <div class="trust-strip">
+    <span>✓ Udyam Registered Enterprise</span>
+    <span>✓ Razorpay सुरक्षित ऑनलाइन भुगतान</span>
+    <span>✓ QR-Code Verified Certificate</span>
+    <span>✓ मोबाइल से घर बैठे पूरी ट्रेनिंग</span>
   </div>
-</div></section>
+
+  <div class="ad-slot" aria-label="विज्ञापन">Ad Slot 1 (Google AdSense)</div>
+
+  <!-- DETAILED FEATURE CARDS -->
+  <div class="white-grid">
+    <div class="w-card">
+      <h3>📄 दस्तावेज़ों का पूरा सेट</h3>
+      <p>नामांकन से लेकर समापन तक आपको Offer Letter, Daily Logbook, Attendance Record, Final Report और QR-Verified Certificate मिलता है।</p>
+      <a href="internships.html" class="w-btn" style="background:#059669;">प्रोग्राम विवरण देखें →</a>
+    </div>
+    <div class="w-card">
+      <h3>🏛️ कॉलेज और नोडल ऑफ़िसर के लिए</h3>
+      <p>कॉलेज बिना किसी से पूछे सीधे इसी पोर्टल पर Certificate ID डालकर छात्र के रिकॉर्ड और घंटे की पुष्टि कर सकता है।</p>
+      <a href="#verify" class="w-btn" style="background:#2563eb;" onclick="document.getElementById('cert-id').focus()">वेरिफिकेशन बॉक्स पर जाएं →</a>
+    </div>
+    <div class="w-card">
+      <h3>💳 पारदर्शी फ़ीस और रिफ़ंड नीति</h3>
+      <p>बैच शुरू होने से पहले रद्द करने पर रिफ़ंड के नियम साफ़ लिखे हैं। भुगतान से पहले अपने कॉलेज के नोडल ऑफ़िसर से सलाह ज़रूर लें।</p>
+      <a href="refund-policy.html" class="w-btn" style="background:#d97706;">रिफ़ंड नीति पढ़ें →</a>
+    </div>
+  </div>
+
+  <!-- QUICK PILL SHORTCUTS -->
+  <div class="pill-row">
+    <a href="internships.html" class="pill-link">🎓 Digital Marketing Internship</a>
+    <a href="profile.html" class="pill-link">📋 LNMU / Bihar University Profile</a>
+    <a href="logbook.html" class="pill-link">📅 Daily Activity Entry</a>
+    <a href="about.html" class="pill-link">🏢 UDYAM-BR-10-0039996</a>
+    <a href="privacy-policy.html" class="pill-link">🔒 Privacy Policy</a>
+    <a href="disclaimer.html" class="pill-link">⚖️ Disclaimer</a>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="info-panel">
+    <h2>इंटर्नशिप पूरी करने की 6 सरल प्रक्रिया (How It Works)</h2>
+    <div class="steps-grid">
+      <div class="step-item"><span class="step-num">STEP 1</span><br><strong>अकाउंट बनाएं:</strong> ईमेल से रजिस्टर करें और अपनी प्रोफ़ाइल (नाम, कॉलेज, रोल नंबर, सेशन) भरें।</div>
+      <div class="step-item"><span class="step-num">STEP 2</span><br><strong>बैच चुनें:</strong> <a href="internships.html">Internships पेज</a> से अपना विषय और अवधि चुनें।</div>
+      <div class="step-item"><span class="step-num">STEP 3</span><br><strong>फ़ीस जमा करें:</strong> Razorpay से सुरक्षित भुगतान पूरा करें।</div>
+      <div class="step-item"><span class="step-num">STEP 4</span><br><strong>रोज़ लॉगबुक भरें:</strong> प्रतिदिन किए गए कार्य को Logbook में लिखें, जिसे मेंटर रिव्यू करता है।</div>
+      <div class="step-item"><span class="step-num">STEP 5</span><br><strong>रिपोर्ट जमा करें:</strong> अंत में अपनी Final Project Report का Google Drive लिंक सबमिट करें।</div>
+      <div class="step-item"><span class="step-num">STEP 6</span><br><strong>सर्टिफिकेट पाएं:</strong> 75% उपस्थिति व मेंटर मंज़ूरी के बाद QR-Verified सर्टिफिकेट जारी होगा।</div>
+    </div>
+  </section>
+
+  <div class="ad-slot" aria-label="विज्ञापन">Ad Slot 2 (Google AdSense)</div>
+
+  <!-- FAQ SECTION -->
+  <section class="info-panel">
+    <h2>अक्सर पूछे जाने वाले सवाल (FAQ)</h2>
+    <details><summary>क्या यह सर्टिफिकेट मेरे कॉलेज में मान्य होगा?</summary>
+      <p>यह आपके कॉलेज और विश्वविद्यालय के नियमों पर निर्भर करता है। भुगतान से पहले अपने कॉलेज के इंटर्नशिप नोडल ऑफ़िसर से पूछ लें कि कौन-से सर्टिफिकेट स्वीकार होते हैं।</p></details>
+    <details><summary>क्या सिर्फ़ फ़ीस देने से सर्टिफिकेट मिल जाता है?</summary>
+      <p>नहीं। फ़ीस प्रशिक्षण और प्लेटफ़ॉर्म की है। सर्टिफिकेट तभी जारी होता है जब आप रोज़ की लॉगबुक भरें, 75% उपस्थिति पूरी करें, फाइनल रिपोर्ट जमा करें और मेंटर उसे मंज़ूर करे।</p></details>
+    <details><summary>सर्टिफिकेट की ऑनलाइन जाँच कैसे करें?</summary>
+      <p>सर्टिफिकेट पर लिखा Certificate Number (जैसे BDS/INT/2026/...) या Verification Hash इस पेज के सबसे ऊपर वाले वेरिफिकेशन बॉक्स में डालें।</p></details>
+    <details><summary>भुगतान कैसे होता है और क्या यह सुरक्षित है?</summary>
+      <p>भुगतान Razorpay के ज़रिए होता है। आपके कार्ड, UPI या बैंक की गोपनीय जानकारी हमारे सर्वर पर सेव नहीं होती।</p></details>
+  </section>
 
 </main>
 
-<footer><div class="wrap">
-  <p>StudentSeva.in एक स्वतंत्र प्रशिक्षण पोर्टल है। हम किसी विश्वविद्यालय या सरकारी संस्था का हिस्सा नहीं हैं, जब तक लिखित अनुमति न हो। संचालक: M/S DIGITAL SEVA ENTERPRISES, UDYAM-BR-10-0039996।</p>
-  <p><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="refund-policy.html">Refund Policy</a><a href="disclaimer.html">Disclaimer</a></p>
-</div></footer>
+<footer>
+  <div class="wrap">
+    <p><strong>StudentSeva.in</strong> एक स्वतंत्र प्रशिक्षण पोर्टल है। हम किसी विश्वविद्यालय या सरकारी संस्था का हिस्सा नहीं हैं, जब तक लिखित अनुमति न हो।<br>
+    संचालक: <strong>M/S DIGITAL SEVA ENTERPRISES</strong> (उद्यम पंजीकरण: UDYAM-BR-10-0039996) | संस्थापक: Er. चन्द्रवीर यादव</p>
+    <p>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms.html">Terms</a>
+      <a href="refund-policy.html">Refund Policy</a>
+      <a href="disclaimer.html">Disclaimer</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+  const SUPABASE_URL = "https://hrqbojhznrahufgejmtv.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_hs54cgHBXz5d48TGvU0Fug_Pkxg5gzX";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "-";
+
+  async function verifyCertificate(rawInput) {
+    const query = (rawInput || "").trim();
+    const resBox = document.getElementById("verify-result");
+    const btn = document.getElementById("v-btn");
+    if (!query) return;
+
+    btn.disabled = true;
+    btn.textContent = "जाँच हो रही है...";
+    resBox.hidden = false;
+    resBox.className = "";
+    resBox.textContent = "डेटाबेस में सर्टिफिकेट खोजा जा रहा है...";
+
+    // Certificate No, Verification Hash, ya UUID se khojein
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query);
+    let req = sb
+      .from("certificates")
+      .select("certificate_no, verification_hash, work_status, payment_status, start_date, end_date, issued_at, students(full_name, college_name, university_name, course_branch, major, session, roll_no), internships(title, domain, duration_weeks, total_hours, credits)");
+
+    if (isUuid) {
+      req = req.eq("id", query);
+    } else {
+      req = req.or(`certificate_no.ilike.${query},verification_hash.eq.${query}`);
+    }
+
+    const { data, error } = await req.maybeSingle();
+    btn.disabled = false;
+    btn.textContent = "Verify Certificate →";
+
+    if (error || !data) {
+      resBox.className = "v-err";
+      resBox.innerHTML = `<strong>❌ रिकॉर्ड नहीं मिला:</strong> इस ID / Certificate Number से कोई सर्टिफिकेट दर्ज नहीं है। कृपया सही नंबर जाँचें।`;
+      return;
+    }
+
+    if (data.payment_status !== "paid" || data.work_status !== "approved") {
+      resBox.className = "v-err";
+      resBox.innerHTML = `<strong>⚠️ सर्टिफिकेट अभी जारी (Approved) नहीं हुआ है:</strong><br>
+        Certificate No: <strong>${data.certificate_no || "-"}</strong> | वर्तमान स्थिति: <strong>${data.work_status}</strong> (प्रशिक्षण/समीक्षा प्रक्रिया में है)।`;
+      return;
+    }
+
+    const s = data.students || {};
+    const i = data.internships || {};
+    resBox.className = "v-ok";
+    resBox.innerHTML = `
+      <div style="font-size:1.05rem;font-weight:800;margin-bottom:0.5rem;">✅ प्रमाणित सर्टिफिकेट (Verified & Authentic)</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.4rem;">
+        <div><strong>Certificate No:</strong> ${data.certificate_no || "-"}</div>
+        <div><strong>छात्र का नाम:</strong> ${s.full_name || "-"}</div>
+        <div><strong>कोर्स / विषय:</strong> ${s.course_branch || "-"} (${s.major || "-"})</div>
+        <div><strong>रोल नंबर / सत्र:</strong> ${s.roll_no || "-"} (${s.session || "-"})</div>
+        <div><strong>कॉलेज:</strong> ${s.college_name || "-"}</div>
+        <div><strong>विश्वविद्यालय:</strong> ${s.university_name || "-"}</div>
+        <div><strong>इंटर्नशिप विषय:</strong> ${i.title || "-"} (${i.domain || "-"})</div>
+        <div><strong>अवधि व घंटे:</strong> ${i.duration_weeks || "-"} Weeks / ${i.total_hours || "-"} Hours (${i.credits || "-"} Credits)</div>
+        <div><strong>प्रशिक्षण तिथि:</strong> ${fmtDate(data.start_date)} से ${fmtDate(data.end_date)}</div>
+        <div><strong>जारी होने की तिथि:</strong> ${fmtDate(data.issued_at)}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById("verify-form").onsubmit = (e) => {
+    e.preventDefault();
+    verifyCertificate(document.getElementById("cert-id").value);
+  };
+
+  // Agar URL me ?hash=... ya ?id=... ho (QR Scan se) to auto verify karein
+  const params = new URLSearchParams(window.location.search);
+  const autoKey = params.get("hash") || params.get("id") || params.get("cert");
+  if (autoKey) {
+    document.getElementById("cert-id").value = autoKey;
+    verifyCertificate(autoKey);
+  }
+</script>
 </body>
 </html>
