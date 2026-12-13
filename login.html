@@ -6,22 +6,37 @@
 <meta name="robots" content="noindex">
 <title>लॉगिन / रजिस्टर | StudentSeva.in</title>
 <meta name="theme-color" content="#0f2a43">
-<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-.auth{max-width:440px;margin:0 auto}
-.auth label{display:block;font-weight:700;margin:.8rem 0 .3rem}
-.auth input{width:100%;padding:.8rem;border:2px solid var(--line);border-radius:8px;font:inherit}
-.auth .btn{width:100%;margin-top:1rem}
-.link{background:none;border:0;color:var(--brand);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+  :root { --brand: #0f2a43; --accent: #0d7a6c; --bg: #f4f7f9; --card: #ffffff; --line: #d8e1e8; --text: #162432; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 1rem 1.2rem; }
+  .wrap { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.4rem; font-weight: 800; color: var(--brand); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  nav a { margin-left: 1.2rem; text-decoration: none; color: var(--text); font-weight: 500; font-size: 0.95rem; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+  .auth-box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 2rem; width: 100%; max-width: 420px; box-shadow: 0 4px 16px rgba(15,42,67,0.06); }
+  h2 { margin: 0 0 1.2rem; color: var(--brand); font-size: 1.5rem; }
+  label { display: block; font-weight: 700; font-size: 0.9rem; margin: 0.9rem 0 0.35rem; }
+  input { width: 100%; padding: 0.75rem; border: 1.5px solid var(--line); border-radius: 8px; font-size: 1rem; }
+  input:focus { outline: none; border-color: var(--accent); }
+  .btn { width: 100%; margin-top: 1.3rem; padding: 0.85rem; background: var(--accent); color: #fff; border: 0; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .msg { margin-top: 1rem; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; display: none; }
+  .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .switch { margin-top: 1.2rem; font-size: 0.92rem; text-align: center; }
+  .link { background: none; border: 0; color: var(--accent); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: inherit; }
+  footer { background: var(--brand); color: #cbd5e1; text-align: center; padding: 1.2rem; font-size: 0.88rem; }
+  footer a { color: #fff; margin: 0 0.6rem; text-decoration: none; }
 </style>
-<script src="assets/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
-<script src="assets/auth.js" defer></script>
 </head>
 <body>
 <header><div class="wrap">
   <a class="logo" href="./">Student<span>Seva</span></a>
-  <nav aria-label="Main">
+  <nav>
     <a href="internships.html">Internships</a>
     <a href="./#verify">Verify</a>
     <a href="about.html">About</a>
@@ -29,34 +44,123 @@
   </nav>
 </div></header>
 
-<main><section><div class="wrap"><div class="card auth">
-  <form id="login-form">
-    <h2>लॉगिन</h2>
-    <label for="l-email">Email</label>
-    <input id="l-email" name="email" type="email" autocomplete="email" required>
-    <label for="l-pw">Password</label>
-    <input id="l-pw" name="password" type="password" autocomplete="current-password" required>
-    <button class="btn" type="submit">Login karein</button>
-    <div id="login-msg" class="result" role="status" hidden></div>
-    <p>Naya account banana hai? <button class="link" type="button" id="show-signup">Register karein</button></p>
-  </form>
+<main>
+  <div class="auth-box">
+    <form id="login-form">
+      <h2>लॉगिन करें</h2>
+      <label for="l-email">Email</label>
+      <input id="l-email" type="email" autocomplete="email" required placeholder="apna@email.com">
+      <label for="l-pw">Password</label>
+      <input id="l-pw" type="password" autocomplete="current-password" required placeholder="••••••••">
+      <button class="btn" id="l-btn" type="submit">Login karein</button>
+      <div id="login-msg" class="msg"></div>
+      <p class="switch">Naya account banana hai? <button class="link" type="button" id="show-signup">Register karein</button></p>
+    </form>
 
-  <form id="signup-form" hidden>
-    <h2>नया अकाउंट</h2>
-    <label for="s-email">Email</label>
-    <input id="s-email" name="email" type="email" autocomplete="email" required>
-    <label for="s-pw">Password (kam se kam 8 akshar)</label>
-    <input id="s-pw" name="password" type="password" autocomplete="new-password" minlength="8" required>
-    <label for="s-pw2">Password dobara likhein</label>
-    <input id="s-pw2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
-    <button class="btn" type="submit">Account banayein</button>
-    <div id="signup-msg" class="result" role="status" hidden></div>
-    <p>Pehle se account hai? <button class="link" type="button" id="show-login">Login karein</button></p>
-  </form>
-</div></div></section></main>
+    <form id="signup-form" hidden>
+      <h2>नया छात्र अकाउंट</h2>
+      <label for="s-email">Email</label>
+      <input id="s-email" type="email" autocomplete="email" required placeholder="apna@email.com">
+      <label for="s-pw">Password (kam se kam 8 akshar)</label>
+      <input id="s-pw" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="s-pw2">Password dobara likhein</label>
+      <input id="s-pw2" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn" id="s-btn" type="submit">Account banayein</button>
+      <div id="signup-msg" class="msg"></div>
+      <p class="switch">Pehle se account hai? <button class="link" type="button" id="show-login">Login karein</button></p>
+    </form>
+  </div>
+</main>
 
-<footer><div class="wrap">
-  <p><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="refund-policy.html">Refund Policy</a><a href="disclaimer.html">Disclaimer</a></p>
-</div></footer>
+<footer>
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="privacy-policy.html">Privacy Policy</a>
+  <a href="terms.html">Terms</a>
+  <a href="refund-policy.html">Refund Policy</a>
+</footer>
+
+<script>
+  const SUPABASE_URL = "https://hrqbojhznrahufgejmtv.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_hs54cgHBXz5d48TGvU0Fug_Pkxg5gzX";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const loginForm = document.getElementById("login-form");
+  const signupForm = document.getElementById("signup-form");
+  const loginMsg = document.getElementById("login-msg");
+  const signupMsg = document.getElementById("signup-msg");
+
+  document.getElementById("show-signup").onclick = () => { loginForm.hidden = true; signupForm.hidden = false; };
+  document.getElementById("show-login").onclick = () => { signupForm.hidden = true; loginForm.hidden = false; };
+
+  async function redirectByRole(userId) {
+    const { data: adminRow } = await sb.from("admins").select("user_id").eq("user_id", userId).maybeSingle();
+    if (adminRow) {
+      window.location.href = "admin/";
+    } else {
+      window.location.href = "dashboard.html";
+    }
+  }
+
+  // Agar pehle se login hai to auto redirect karein
+  sb.auth.getSession().then(({ data }) => {
+    if (data.session) redirectByRole(data.session.user.id);
+  });
+
+  loginForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("l-btn");
+    btn.disabled = true;
+    loginMsg.className = "msg";
+
+    const email = document.getElementById("l-email").value.trim();
+    const password = document.getElementById("l-pw").value;
+
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    btn.disabled = false;
+
+    if (error) {
+      loginMsg.textContent = "Login fail: " + error.message;
+      loginMsg.className = "msg err";
+      return;
+    }
+
+    loginMsg.textContent = "Login successful! Redirect ho raha hai...";
+    loginMsg.className = "msg ok";
+    await redirectByRole(data.user.id);
+  };
+
+  signupForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const pw1 = document.getElementById("s-pw").value;
+    const pw2 = document.getElementById("s-pw2").value;
+    if (pw1 !== pw2) {
+      signupMsg.textContent = "Dono password same nahi hain!";
+      signupMsg.className = "msg err";
+      return;
+    }
+
+    const btn = document.getElementById("s-btn");
+    btn.disabled = true;
+    signupMsg.className = "msg";
+
+    const email = document.getElementById("s-email").value.trim();
+    const { data, error } = await sb.auth.signUp({ email, password: pw1 });
+    btn.disabled = false;
+
+    if (error) {
+      signupMsg.textContent = "Error: " + error.message;
+      signupMsg.className = "msg err";
+      return;
+    }
+
+    if (data.session) {
+      window.location.href = "profile.html";
+    } else {
+      signupMsg.textContent = "Account ban gaya! Apne email par verification link check karein ya login karein.";
+      signupMsg.className = "msg ok";
+    }
+  };
+</script>
 </body>
 </html>
