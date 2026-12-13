@@ -99,9 +99,17 @@
         body: { internship_id: internshipId, referral_code: referralCode }
       });
 
-      if (error || orderData?.error) {
-        alert(orderData?.error || error.message);
-        if (btn) { btn.disabled = false; btn.textContent = "Enroll & Pay"; }
+     if (error) {
+        let realMsg = error.message;
+        try {
+          const errBody = await error.context.json();
+          if (errBody?.error) realMsg = errBody.error;
+        } catch (_) {}
+        alert("Asli Error: " + realMsg);
+        return;
+      }
+      if (orderData?.error) {
+        alert("Asli Error: " + orderData.error);
         return;
       }
 
