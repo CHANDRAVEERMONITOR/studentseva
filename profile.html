@@ -23,7 +23,7 @@
   .sub { margin: 0 0 1.5rem; color: #475569; font-size: 0.95rem; }
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
   label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.35rem; color: var(--brand); }
-  input, select, textarea { width: 100%; padding: 0.72rem; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  input, select, textarea { width: 100%; padding: 0.72rem; border: 1.5px solid var(--line); border-radius: 8px; font-inherit; background: #fff; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
   .full { grid-column: 1 / -1; }
   .btn { margin-top: 1.4rem; padding: 0.85rem 1.8rem; background: var(--accent); color: #fff; border: 0; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; }
@@ -56,6 +56,15 @@
         <div>
           <label for="full_name">पूरा नाम (Full Name) *</label>
           <input id="full_name" required placeholder="Jaise: Chandraveer Kumar">
+        </div>
+        <div>
+          <label for="gender">लिंग (Gender) *</label>
+          <select id="gender" required>
+            <option value="">Chunein...</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
         </div>
         <div>
           <label for="phone">मोबाइल नंबर (WhatsApp) *</label>
@@ -150,7 +159,7 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const fields = [
-    "full_name", "phone", "dob", "stream", "course_branch", "major",
+    "full_name", "gender", "phone", "dob", "stream", "course_branch", "major",
     "semester", "session", "roll_no", "reg_no", "college_name",
     "university_name", "district", "state", "address"
   ];
