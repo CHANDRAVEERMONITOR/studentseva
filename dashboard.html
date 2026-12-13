@@ -6,39 +6,245 @@
 <meta name="robots" content="noindex">
 <title>मेरा डैशबोर्ड | StudentSeva.in</title>
 <meta name="theme-color" content="#0f2a43">
-<link rel="stylesheet" href="assets/style.css">
-<script src="assets/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
-<script src="assets/auth.js" defer></script>
-<script src="assets/dashboard.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+  :root { --brand: #0f2a43; --accent: #0d7a6c; --bg: #f4f7f9; --card: #ffffff; --line: #d8e1e8; --text: #162432; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 1rem 1.2rem; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
+  .logo { font-size: 1.4rem; font-weight: 800; color: var(--brand); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  nav { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
+  nav a { text-decoration: none; color: var(--text); font-weight: 600; font-size: 0.95rem; }
+  .btn-logout { background: #dc2626; color: #fff; border: 0; padding: 0.5rem 1rem; border-radius: 7px; font-weight: 700; cursor: pointer; }
+  main { padding: 2rem 1.2rem; }
+  h1 { margin: 0 0 0.3rem; color: var(--brand); font-size: 1.8rem; }
+  .logged-email { color: #475569; font-size: 0.92rem; margin-bottom: 1.5rem; }
+  h2 { color: var(--brand); font-size: 1.3rem; margin: 2rem 0 0.9rem; border-left: 4px solid var(--accent); padding-left: 0.7rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.4rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+  .card p { margin: 0.35rem 0; font-size: 0.96rem; }
+  .btn { display: inline-block; padding: 0.75rem 1.3rem; background: var(--accent); color: #fff; border: 0; border-radius: 8px; font-weight: 700; text-decoration: none; cursor: pointer; font-size: 0.95rem; }
+  .btn:hover { background: #0a6357; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
+  .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.82rem; font-weight: 700; }
+  .badge.paid { background: #dcfce7; color: #166534; }
+  .badge.pending { background: #fef3c7; color: #92400e; }
+  .ref-input { width: 100%; padding: 0.6rem; border: 1.5px solid var(--line); border-radius: 7px; margin: 0.6rem 0; }
+  footer { background: var(--brand); color: #cbd5e1; text-align: center; padding: 1.5rem; margin-top: 3rem; font-size: 0.9rem; }
+  footer a { color: #fff; margin: 0 0.6rem; text-decoration: none; }
+</style>
 </head>
 <body>
+
 <header><div class="wrap">
   <a class="logo" href="./">Student<span>Seva</span></a>
-  <nav aria-label="Main">
+  <nav>
     <a href="internships.html">Internships</a>
     <a href="logbook.html">Logbook</a>
     <a href="about.html">About</a>
     <a href="contact.html">Contact</a>
-    <button class="btn" id="logout" type="button">Logout</button>
+    <button type="button" id="logout-btn" class="btn-logout">Logout</button>
   </nav>
 </div></header>
 
-<main><section><div class="wrap" id="dash">
+<main><div class="wrap">
   <h1 id="welcome">मेरा डैशबोर्ड</h1>
-  <p><strong>Logged in:</strong> <span id="user-email">...</span></p>
-  <p id="profile-status"></p>
+  <p class="logged-email" id="user-email">लोड हो रहा है...</p>
 
   <h2>मेरी प्रोफ़ाइल</h2>
-  <div class="card" id="profile-card"><p>लोड हो रहा है…</p></div>
-  <p><a class="btn" href="profile.html" style="display:inline-block;text-decoration:none;margin-top:.8rem">Profile bharein ya badlein</a></p>
+  <div class="card" id="profile-box">
+    <p>प्रोफ़ाइल लोड हो रही है...</p>
+  </div>
+  <a href="profile.html" class="btn">Profile bharein ya badlein</a>
 
-  <h2>मेरी इंटर्नशिप</h2>
-  <div class="grid" id="my-internships"><p>लोड हो रहा है…</p></div>
-</div></section></main>
+  <h2>मेरी इंटर्नशिप (Enrolled)</h2>
+  <div id="my-internships">
+    <p>लोड हो रहा है...</p>
+  </div>
 
-<footer><div class="wrap">
-  <p><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="refund-policy.html">Refund Policy</a><a href="disclaimer.html">Disclaimer</a></p>
-</div></footer>
+  <div id="available-section" hidden>
+    <h2>नये उपलब्ध इंटर्नशिप बैच (Direct Enroll)</h2>
+    <div class="grid" id="available-list"></div>
+  </div>
+</div></main>
+
+<footer>
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="privacy-policy.html">Privacy Policy</a>
+  <a href="terms.html">Terms</a>
+  <a href="refund-policy.html">Refund Policy</a>
+</footer>
+
+<script>
+  const SUPABASE_URL = "https://hrqbojhznrahufgejmtv.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_hs54cgHBXz5d48TGvU0Fug_Pkxg5gzX";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  document.getElementById("logout-btn").onclick = async () => {
+    await sb.auth.signOut();
+    window.location.href = "login.html";
+  };
+
+  const fmtDate = (d) => {
+    if (!d) return "-";
+    const safe = /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T00:00:00+05:30` : d;
+    return new Date(safe).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  };
+
+  const WORK_LABEL = {
+    applied: "Dakhila hua",
+    in_progress: "Kaam chal raha hai (Logbook bharein)",
+    submitted: "Report jama ho gayi (Review baaki)",
+    approved: "Manzoor (Certificate Ready)",
+    rejected: "Asweekar"
+  };
+
+  window.startPayment = async function(internshipId, refInputId) {
+    const referralCode = refInputId ? (document.getElementById(refInputId)?.value.trim() || null) : null;
+    try {
+      const { data: orderData, error } = await sb.functions.invoke("create-razorpay-order", {
+        body: { internship_id: internshipId, referral_code: referralCode }
+      });
+
+      if (error || orderData?.error) {
+        alert(orderData?.error || error.message);
+        return;
+      }
+
+      const options = {
+        key: orderData.key_id,
+        amount: orderData.amount,
+        currency: "INR",
+        name: "StudentSeva.in",
+        description: orderData.internship_title,
+        order_id: orderData.order_id,
+        prefill: {
+          name: orderData.student?.name || "",
+          email: orderData.student?.email || "",
+          contact: orderData.student?.phone || ""
+        },
+        theme: { color: "#0f2a43" },
+        handler: async function (response) {
+          const { data: verifyData, error: verifyErr } = await sb.functions.invoke("verify-razorpay-payment", {
+            body: {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            }
+          });
+
+          if (verifyErr || verifyData?.error) {
+            alert("Payment verification failed: " + (verifyData?.error || verifyErr.message));
+          } else {
+            alert("Badhai ho! Bhugtan safal hua aur enrollment confirm ho gaya.");
+            location.reload();
+          }
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+  };
+
+  (async function loadDashboard() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    const uid = session.user.id;
+    document.getElementById("user-email").textContent = "Logged in: " + session.user.email;
+
+    const [studentRes, certRes, batchRes] = await Promise.all([
+      sb.from("students").select("*").eq("user_id", uid).maybeSingle(),
+      sb.from("certificates")
+        .select("*, internships(title, domain, duration_weeks, total_hours, credits)")
+        .order("created_at", { ascending: false }),
+      sb.from("internships").select("*").eq("is_active", true).order("created_at", { ascending: false })
+    ]);
+
+    // 1. Profile Render
+    const p = studentRes.data;
+    const profileBox = document.getElementById("profile-box");
+    const isProfileReady = Boolean(p && p.full_name && p.phone);
+
+    if (!p) {
+      profileBox.innerHTML = `<p style="color:#b45309;font-weight:700;">Aapki profile abhi nahi bhari gayi hai. Enroll karne ke liye pehle neeche button dabakar profile bharein.</p>`;
+    } else {
+      document.getElementById("welcome").textContent = "Namaste, " + p.full_name;
+      profileBox.innerHTML = `
+        <p><strong>Course:</strong> ${p.course_branch || "-"} ${p.major ? `(${p.major})` : ""} ${p.semester ? `- Semester ${p.semester}` : ""}</p>
+        <p><strong>College:</strong> ${p.college_name || "-"}</p>
+        <p><strong>University:</strong> ${p.university_name || "-"}</p>
+        <p><strong>Session:</strong> ${p.session || "-"} | <strong>Roll No:</strong> ${p.roll_no || "-"} | <strong>Reg No:</strong> ${p.reg_no || "-"}</p>
+        <p><strong>Phone:</strong> ${p.phone || "-"} | <strong>DOB:</strong> ${fmtDate(p.dob)}</p>
+        <p><strong>Pata:</strong> ${[p.address, p.district, p.state].filter(Boolean).join(", ") || "-"}</p>
+      `;
+    }
+
+    // 2. Enrolled Internships Render
+    const certs = certRes.data || [];
+    const myBox = document.getElementById("my-internships");
+    const enrolledBatchIds = new Set();
+
+    if (!certs.length) {
+      myBox.innerHTML = `<div class="card"><p>Aapne abhi kisi internship batch me dakhila nahi liya hai.</p></div>`;
+    } else {
+      myBox.innerHTML = certs.map(c => {
+        enrolledBatchIds.add(c.internship_id);
+        const info = c.internships || {};
+        const isPaid = c.payment_status === "paid";
+
+        return `
+          <div class="card">
+            <h3 style="margin:0 0 0.5rem;color:var(--brand)">${info.title || "Internship"}</h3>
+            <p><strong>Vishay:</strong> ${info.domain || "-"} | <strong>Avadhi:</strong> ${info.duration_weeks || "-"} Hafte (${info.total_hours || "-"} Hours)</p>
+            <p><strong>Tarikh:</strong> ${fmtDate(c.start_date)} se ${fmtDate(c.end_date)}</p>
+            <p><strong>Offer Letter No:</strong> ${c.offer_letter_no || "-"} | <strong>Certificate No:</strong> ${c.certificate_no || "-"}</p>
+            <p><strong>Bhugtan:</strong> <span class="badge ${isPaid ? "paid" : "pending"}">${isPaid ? "Bhugtan ho gaya (Paid)" : "Bhugtan baaki (Pending)"}</span></p>
+            <p><strong>Kaam ki Sthiti:</strong> ${WORK_LABEL[c.work_status] || c.work_status}</p>
+            <div style="margin-top:0.9rem;display:flex;gap:0.7rem;flex-wrap:wrap;">
+              ${!isPaid ? `<button class="btn" onclick="startPayment('${c.internship_id}', '')">Bhugtan Poora Karein (Pay Now)</button>` : ""}
+              ${isPaid ? `<a href="logbook.html" class="btn">Daily Logbook / Report Bharein</a>` : ""}
+              ${isPaid && c.work_status === "approved" && c.verification_hash
+                ? `<a href="./?hash=${c.verification_hash}#verify" class="btn" style="background:#0f2a43">Certificate Verify / Dekhein</a>`
+                : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 3. Available Courses (Profile complete hone par dashboard par bhi dikhayein)
+    if (isProfileReady && Array.isArray(batchRes.data)) {
+      const remaining = batchRes.data.filter(b => !enrolledBatchIds.has(b.id));
+      if (remaining.length) {
+        document.getElementById("available-section").hidden = false;
+        document.getElementById("available-list").innerHTML = remaining.map(item => {
+          const rupees = Math.round((item.fee_paise || 0) / 100);
+          const refId = `dash-ref-${item.id}`;
+          return `
+            <div class="card">
+              <h3 style="margin:0 0 0.4rem;color:var(--brand)">${item.title}</h3>
+              <p><strong>Vishay:</strong> ${item.domain || "-"}</p>
+              <p><strong>Avadhi:</strong> ${item.duration_weeks || "-"} Hafte (${item.total_hours || "-"} Hours)</p>
+              <p><strong>Fees:</strong> ₹${rupees}</p>
+              <input type="text" id="${refId}" class="ref-input" placeholder="Referral Code (Optional)">
+              <button type="button" class="btn" style="width:100%" onclick="startPayment('${item.id}', '${refId}')">Enroll & Pay ₹${rupees}</button>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+  })();
+</script>
 </body>
 </html>
