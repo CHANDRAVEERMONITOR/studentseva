@@ -6,88 +6,215 @@
 <meta name="robots" content="noindex">
 <title>मेरी प्रोफ़ाइल | StudentSeva.in</title>
 <meta name="theme-color" content="#0f2a43">
-<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-.f label{display:block;font-weight:700;margin:.8rem 0 .3rem}
-.f input,.f select,.f textarea{width:100%;padding:.8rem;border:2px solid var(--line);border-radius:8px;font:inherit;background:#fff}
-.f .btn{margin-top:1.2rem}
-.chk{display:flex;gap:.5rem;align-items:flex-start;margin-top:1rem}
-.chk input{width:auto;margin-top:.35rem}
+  :root { --brand: #0f2a43; --accent: #0d7a6c; --bg: #f4f7f9; --card: #ffffff; --line: #d8e1e8; --text: #162432; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 1rem 1.2rem; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.4rem; font-weight: 800; color: var(--brand); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  nav a { margin-left: 1.2rem; text-decoration: none; color: var(--text); font-weight: 600; }
+  main { padding: 2rem 1.2rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.8rem; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+  h1 { margin: 0 0 0.4rem; color: var(--brand); font-size: 1.6rem; }
+  .sub { margin: 0 0 1.5rem; color: #475569; font-size: 0.95rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.35rem; color: var(--brand); }
+  input, select, textarea { width: 100%; padding: 0.72rem; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .full { grid-column: 1 / -1; }
+  .btn { margin-top: 1.4rem; padding: 0.85rem 1.8rem; background: var(--accent); color: #fff; border: 0; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn:disabled { opacity: 0.6; }
+  .msg { margin-top: 1rem; padding: 0.8rem; border-radius: 8px; font-weight: 600; display: none; }
+  .msg.ok { display: block; background: #dcfce7; color: #166534; }
+  .msg.err { display: block; background: #fee2e2; color: #991b1b; }
+  footer { background: var(--brand); color: #cbd5e1; text-align: center; padding: 1.5rem; margin-top: 2.5rem; font-size: 0.9rem; }
+  footer a { color: #fff; margin: 0 0.6rem; text-decoration: none; }
 </style>
-<script src="assets/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
-<script src="assets/auth.js" defer></script>
-<script src="assets/profile.js" defer></script>
 </head>
 <body>
+
 <header><div class="wrap">
   <a class="logo" href="./">Student<span>Seva</span></a>
-  <nav aria-label="Main">
-    <a href="internships.html">Internships</a>
+  <nav>
     <a href="dashboard.html">Dashboard</a>
-    <a href="contact.html">Contact</a>
+    <a href="internships.html">Internships</a>
+    <a href="logbook.html">Logbook</a>
   </nav>
 </div></header>
 
-<main><section><div class="wrap">
-  <h1>मेरी प्रोफ़ाइल</h1>
-  <p>सारी जानकारी वैसी ही भरें जैसी आपके कॉलेज के रिकॉर्ड में है। यही जानकारी ऑफ़र लेटर और सर्टिफिकेट पर आएगी।</p>
-  <form id="profile-form" class="card f">
-    <div class="grid">
-      <div><label for="full_name">पूरा नाम</label>
-        <input id="full_name" name="full_name" type="text" minlength="3" maxlength="120" required></div>
-      <div><label for="gender">लिंग</label>
-        <select id="gender" name="gender" required>
-          <option value="">चुनें</option><option>Male</option><option>Female</option><option>Other</option>
-        </select></div>
-      <div><label for="phone">फ़ोन नंबर (10 अंक)</label>
-        <input id="phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
-      <div><label for="dob">जन्मतिथि</label>
-        <input id="dob" name="dob" type="date" min="1950-01-02" required></div>
-      <div><label for="university_name">विश्वविद्यालय</label>
-        <input id="university_name" name="university_name" type="text" value="Lalit Narayan Mithila University (LNMU), Darbhanga" required></div>
-      <div><label for="college_name">कॉलेज का नाम</label>
-        <input id="college_name" name="college_name" type="text" required></div>
-      <div><label for="course_branch">कोर्स</label>
-        <select id="course_branch" name="course_branch" required>
-          <option value="">चुनें</option><option>B.A.</option><option>B.Sc.</option><option>B.Com.</option><option>Other</option>
-        </select></div>
-      <div><label for="stream">स्ट्रीम</label>
-        <select id="stream" name="stream" required>
-          <option value="">चुनें</option><option>Arts</option><option>Science</option><option>Commerce</option><option>Other</option>
-        </select></div>
-      <div><label for="major">मेजर विषय (जैसे History)</label>
-        <input id="major" name="major" type="text" required></div>
-      <div><label for="session">सेशन (जैसे 2023-2027)</label>
-        <input id="session" name="session" type="text" pattern="[0-9]{4}-[0-9]{4}" placeholder="2023-2027" required></div>
-      <div><label for="semester">सेमेस्टर</label>
-        <select id="semester" name="semester" required>
-          <option value="">चुनें</option>
-          <option>1</option><option>2</option><option>3</option><option>4</option>
-          <option>5</option><option>6</option><option>7</option><option>8</option>
-        </select></div>
-      <div><label for="roll_no">यूनिवर्सिटी रोल नंबर</label>
-        <input id="roll_no" name="roll_no" type="text" required></div>
-      <div><label for="reg_no">रजिस्ट्रेशन नंबर (अगर हो)</label>
-        <input id="reg_no" name="reg_no" type="text"></div>
-      <div><label for="state">राज्य</label>
-        <input id="state" name="state" type="text" value="Bihar" required></div>
-      <div><label for="district">ज़िला</label>
-        <input id="district" name="district" type="text" required></div>
-    </div>
-    <label for="address">पूरा पता</label>
-    <textarea id="address" name="address" rows="3" minlength="5" maxlength="300" required></textarea>
+<main><div class="wrap">
+  <div class="card">
+    <h1>छात्र प्रोफ़ाइल विवरण</h1>
+    <p class="sub">सर्टिफिकेट और ऑफर लेटर पर यही नाम, कॉलेज और रोल नंबर प्रिंट होगा। कृपया सही जानकारी भरें।</p>
 
-    <label class="chk"><input type="checkbox" required>
-      <span>मैंने <a href="privacy-policy.html" target="_blank">प्राइवेसी पॉलिसी</a> और <a href="terms.html" target="_blank">नियम और शर्तें</a> पढ़ ली हैं और मैं सहमत हूँ।</span></label>
+    <form id="profile-form">
+      <div class="grid-2">
+        <div>
+          <label for="full_name">पूरा नाम (Full Name) *</label>
+          <input id="full_name" required placeholder="Jaise: Chandraveer Kumar">
+        </div>
+        <div>
+          <label for="phone">मोबाइल नंबर (WhatsApp) *</label>
+          <input id="phone" type="tel" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit mobile number">
+        </div>
+        <div>
+          <label for="dob">जन्म तिथि (Date of Birth) *</label>
+          <input id="dob" type="date" required>
+        </div>
+        <div>
+          <label for="stream">संकाय (Stream) *</label>
+          <select id="stream" required>
+            <option value="">Chunein...</option>
+            <option value="Arts">Arts (B.A.)</option>
+            <option value="Science">Science (B.Sc.)</option>
+            <option value="Commerce">Commerce (B.Com.)</option>
+            <option value="Vocational / Technical">Vocational / BCA / BBA</option>
+          </select>
+        </div>
+        <div>
+          <label for="course_branch">कोर्स (Course) *</label>
+          <input id="course_branch" required placeholder="Jaise: B.A. / B.Sc. / B.Com. / BCA">
+        </div>
+        <div>
+          <label for="major">मुख्य विषय (Major Subject) *</label>
+          <input id="major" required placeholder="Jaise: History / Zoology / Accounts">
+        </div>
+        <div>
+          <label for="semester">सेमेस्टर (Semester) *</label>
+          <select id="semester" required>
+            <option value="">Chunein...</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+          </select>
+        </div>
+        <div>
+          <label for="session">सत्र (Session) *</label>
+          <input id="session" required placeholder="Jaise: 2023-2027">
+        </div>
+        <div>
+          <label for="roll_no">यूनिवर्सिटी रोल नंबर (Roll No) *</label>
+          <input id="roll_no" required placeholder="College / University Roll No">
+        </div>
+        <div>
+          <label for="reg_no">रजिस्ट्रेशन नंबर (Registration No)</label>
+          <input id="reg_no" placeholder="Optional agar abhi nahi mila ho">
+        </div>
+        <div class="full">
+          <label for="college_name">कॉलेज का पूरा नाम (College Name) *</label>
+          <input id="college_name" required placeholder="Jaise: M.G. College, Darbhanga">
+        </div>
+        <div class="full">
+          <label for="university_name">विश्वविद्यालय का नाम (University Name) *</label>
+          <input id="university_name" required value="Lalit Narayan Mithila University (LNMU), Darbhanga">
+        </div>
+        <div>
+          <label for="district">जिला (District) *</label>
+          <input id="district" required placeholder="Jaise: Darbhanga">
+        </div>
+        <div>
+          <label for="state">राज्य (State) *</label>
+          <input id="state" required value="Bihar">
+        </div>
+        <div class="full">
+          <label for="address">पूरा पता (Village/Mohalla, Post, Pin Code) *</label>
+          <textarea id="address" rows="2" required placeholder="Apna poora pata likhein"></textarea>
+        </div>
+      </div>
 
-    <button class="btn" type="submit">Profile save karein</button>
-    <div id="profile-msg" class="result" role="status" hidden></div>
-  </form>
-</div></section></main>
+      <button type="submit" id="save-btn" class="btn">Profile Save Karein</button>
+      <div id="msg" class="msg"></div>
+    </form>
+  </div>
+</div></main>
 
-<footer><div class="wrap">
-  <p><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="refund-policy.html">Refund Policy</a><a href="disclaimer.html">Disclaimer</a></p>
-</div></footer>
+<footer>
+  <a href="about.html">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="privacy-policy.html">Privacy Policy</a>
+  <a href="terms.html">Terms</a>
+</footer>
+
+<script>
+  const SUPABASE_URL = "https://hrqbojhznrahufgejmtv.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_hs54cgHBXz5d48TGvU0Fug_Pkxg5gzX";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const fields = [
+    "full_name", "phone", "dob", "stream", "course_branch", "major",
+    "semester", "session", "roll_no", "reg_no", "college_name",
+    "university_name", "district", "state", "address"
+  ];
+
+  let currentUser = null;
+
+  (async function initProfile() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      window.location.href = "login.html";
+      return;
+    }
+    currentUser = session.user;
+
+    const { data: student } = await sb
+      .from("students")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (student) {
+      fields.forEach(f => {
+        const el = document.getElementById(f);
+        if (el && student[f] != null) el.value = student[f];
+      });
+    }
+  })();
+
+  document.getElementById("profile-form").onsubmit = async (e) => {
+    e.preventDefault();
+    if (!currentUser) return;
+
+    const btn = document.getElementById("save-btn");
+    const msg = document.getElementById("msg");
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+    msg.className = "msg";
+
+    const payload = {
+      user_id: currentUser.id,
+      email: currentUser.email
+    };
+
+    fields.forEach(f => {
+      const val = document.getElementById(f).value.trim();
+      payload[f] = f === "semester" && val ? parseInt(val, 10) : (val || null);
+    });
+
+    const { error } = await sb
+      .from("students")
+      .upsert(payload, { onConflict: "user_id" });
+
+    btn.disabled = false;
+    btn.textContent = "Profile Save Karein";
+
+    if (error) {
+      msg.textContent = "Error: " + error.message;
+      msg.className = "msg err";
+    } else {
+      msg.textContent = "Profile successfully save ho gayi! Dashboard par ja rahe hain...";
+      msg.className = "msg ok";
+      setTimeout(() => { window.location.href = "dashboard.html"; }, 1200);
+    }
+  };
+</script>
 </body>
 </html>
