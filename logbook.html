@@ -10,7 +10,7 @@
 <style>
   :root { --brand: #0f2a43; --accent: #0d7a6c; --bg: #f4f7f9; --card: #ffffff; --line: #d8e1e8; --text: #162432; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
   header { background: var(--card); border-bottom: 1px solid var(--line); padding: 1rem 1.2rem; }
   .wrap { max-width: 1020px; margin: 0 auto; }
   header .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
@@ -20,27 +20,33 @@
   nav a { text-decoration: none; color: var(--text); font-weight: 600; font-size: 0.95rem; }
   .btn-logout { background: #dc2626; color: #fff; border: 0; padding: 0.5rem 1rem; border-radius: 7px; font-weight: 700; cursor: pointer; }
   main { padding: 2rem 1.2rem; }
-  h1 { margin: 0 0 0.4rem; color: var(--brand); font-size: 1.7rem; }
-  h2 { color: var(--brand); font-size: 1.25rem; margin: 1.8rem 0 0.8rem; border-left: 4px solid var(--accent); padding-left: 0.7rem; }
+  h1 { margin: 0 0 0.35rem; color: var(--brand); font-size: 1.7rem; }
+  .sub-note { color: #475569; margin: 0 0 1.4rem; font-size: 0.96rem; }
+  h2 { color: var(--brand); font-size: 1.22rem; margin: 1.8rem 0 0.8rem; border-left: 4px solid var(--accent); padding-left: 0.7rem; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .info-bar { display: flex; flex-wrap: wrap; gap: 1rem; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 0.85rem 1rem; margin-top: 0.9rem; font-size: 0.92rem; }
+  .info-bar span strong { color: var(--brand); }
   label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.35rem; color: var(--brand); }
   input, select, textarea { width: 100%; padding: 0.72rem; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-  .btn { display: inline-block; padding: 0.8rem 1.4rem; background: var(--accent); color: #fff; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+  .char-hint { font-size: 0.82rem; color: #64748b; text-align: right; margin-top: 0.25rem; }
+  .btn { display: inline-block; padding: 0.8rem 1.4rem; background: var(--accent); color: #fff; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; text-decoration: none; }
   .btn:hover { background: #0a6357; }
   .btn:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-dark { background: var(--brand); }
-  .progress-wrap { background: #e2e8f0; border-radius: 99px; height: 14px; overflow: hidden; margin: 0.7rem 0; }
+  .progress-wrap { background: #e2e8f0; border-radius: 99px; height: 13px; overflow: hidden; margin: 0.75rem 0; }
   .progress-bar { background: var(--accent); height: 100%; width: 0%; transition: width 0.3s; }
-  .stats { display: flex; justify-content: space-between; font-size: 0.92rem; font-weight: 700; color: var(--brand); flex-wrap: wrap; gap: 0.5rem; }
-  table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.93rem; }
+  .stats { display: flex; justify-content: space-between; font-size: 0.92rem; font-weight: 700; color: var(--brand); flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
   th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { background: #f8fafc; color: var(--brand); font-weight: 700; }
+  .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; }
+  .st-submitted { background: #fef3c7; color: #92400e; }
+  .st-approved { background: #dcfce7; color: #166534; }
+  .st-rejected { background: #fee2e2; color: #991b1b; }
   .msg { margin-top: 0.9rem; padding: 0.75rem; border-radius: 8px; font-weight: 600; display: none; }
   .msg.ok { display: block; background: #dcfce7; color: #166534; }
   .msg.err { display: block; background: #fee2e2; color: #991b1b; }
-  .pill { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 99px; font-size: 0.82rem; font-weight: 700; background: #e0f2fe; color: #0369a1; }
   footer { background: var(--brand); color: #cbd5e1; text-align: center; padding: 1.5rem; margin-top: 3rem; font-size: 0.9rem; }
   footer a { color: #fff; margin: 0 0.6rem; text-decoration: none; }
 </style>
@@ -58,77 +64,76 @@
 </div></header>
 
 <main><div class="wrap">
-  <h1>दैनिक इंटर्नशिप लॉगबुक (Daily Logbook)</h1>
-  <p style="color:#475569;margin-top:0">अपनी रोज़ की ट्रेनिंग और प्रोजेक्ट कार्य का विवरण यहाँ दर्ज करें।</p>
+  <h1>दैनिक लॉगबुक (Daily Internship Logbook)</h1>
+  <p class="sub-note">यहाँ आप अपनी रोज़ की ट्रेनिंग और प्रोजेक्ट कार्य (Activity) दर्ज करें। एक तारीख़ में एक ही लॉग एंट्री जमा होगी।</p>
 
   <div id="no-batch-box" class="card" hidden>
-    <p style="font-weight:700;color:#b45309;">Abhi aapka koi Paid Internship batch active nahi hai.</p>
-    <a href="internships.html" class="btn">Internship Batches Dekhein</a>
+    <p style="font-weight:700;color:#b45309;margin-top:0;">अभी आपका कोई Paid Internship Batch सक्रिय नहीं है।</p>
+    <p style="color:#475569;">लॉगबुक भरने के लिए पहले किसी इंटर्नशिप बैच में नामांकन (Enroll & Pay) पूरा करें।</p>
+    <a href="internships.html" class="btn">Internship Batches देखें</a>
   </div>
 
   <div id="logbook-area" hidden>
-    <!-- Batch Selector & Progress -->
+    <!-- Course / Batch Selector -->
     <div class="card">
-      <label for="cert-select">Apna Internship Batch Chunein:</label>
+      <label for="cert-select">अपना Course / Internship Batch चुनें:</label>
       <select id="cert-select"></select>
 
-      <div style="margin-top:1.1rem;">
-        <div class="stats">
-          <span id="hours-stat">Poore hue ghante: 0 / 0 Hours</span>
-          <span id="status-pill" class="pill">Status: Active</span>
-        </div>
-        <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="info-bar" id="batch-meta"></div>
+
+      <div class="stats">
+        <span id="days-stat">Approved Logs: 0 दिन</span>
+        <span id="status-stat">Work Status: In Progress</span>
       </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
     </div>
 
     <!-- Add Daily Log Form -->
     <div class="card" id="entry-card">
-      <h2 style="margin-top:0">आज की लॉग एंट्री जोड़ें</h2>
+      <h2 style="margin-top:0">आज की Activity दर्ज करें</h2>
       <form id="log-form">
-        <div class="grid-2">
-          <div>
-            <label for="log_date">तारीख (Date) *</label>
-            <input id="log_date" type="date" required>
-          </div>
-          <div>
-            <label for="hours_spent">आज कितने घंटे काम किया (Hours) *</label>
-            <input id="hours_spent" type="number" min="1" max="12" step="0.5" value="4" required>
-          </div>
+        <div style="max-width:260px;">
+          <label for="log_date">Date (तारीख़) *</label>
+          <input id="log_date" type="date" required>
         </div>
+
         <div style="margin-top:1rem;">
-          <label for="work_done">आज क्या सीखा / क्या कार्य किया (Work Summary) *</label>
-          <textarea id="work_done" rows="3" required placeholder="Jaise: SEO keywords research kiya aur Google Search Console setup sikha..."></textarea>
+          <label for="activity">Activity / कार्य विवरण (कम से कम 10 और अधिकतम 1000 अक्षर) *</label>
+          <textarea id="activity" rows="4" minlength="10" maxlength="1000" required placeholder="उदाहरण: आज मेंटर के निर्देशानुसार प्रोजेक्ट टॉपिक पर रिसर्च किया, डेटा एकत्र किया और रिपोर्ट का पहला ड्राफ्ट तैयार किया..."></textarea>
+          <div class="char-hint"><span id="char-count">0</span> / 1000 अक्षर</div>
         </div>
-        <button type="submit" id="add-log-btn" class="btn" style="margin-top:1rem;">Log Entry Save Karein</button>
+
+        <button type="submit" id="add-log-btn" class="btn" style="margin-top:0.8rem;">Daily Log Save करें</button>
         <div id="log-msg" class="msg"></div>
       </form>
     </div>
 
     <!-- Previous Logs Table -->
-    <h2>दर्ज की गई लॉगबुक एंट्रीज़</h2>
+    <h2>जमा की गई लॉगबुक सूची (Submitted Logs)</h2>
     <div class="card" style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
-            <th>तारीख</th>
-            <th>घंटे</th>
-            <th>कार्य विवरण (Work Summary)</th>
+            <th>Date</th>
+            <th>Activity (कार्य विवरण)</th>
+            <th>Status</th>
+            <th>Mentor Remarks</th>
           </tr>
         </thead>
         <tbody id="logs-tbody">
-          <tr><td colspan="3">लोड हो रहा है...</td></tr>
+          <tr><td colspan="4">लोड हो रहा है...</td></tr>
         </tbody>
       </table>
     </div>
 
     <!-- Final Report Submission -->
     <div class="card" id="submit-card">
-      <h2 style="margin-top:0">फाइनल प्रोजेक्ट रिपोर्ट जमा करें (Certificate ke liye)</h2>
-      <p style="font-size:0.93rem;color:#475569;">Jab aapki daily logbook poori ho jaye, toh apni PDF report ka Google Drive link (Anyone with link can view) neeche daal kar final review ke liye submit karein.</p>
+      <h2 style="margin-top:0">Final Project Report जमा करें (Certificate के लिए)</h2>
+      <p style="font-size:0.93rem;color:#475569;">जब आपकी निर्धारित अवधि की लॉगबुक पूरी हो जाए, तो अपनी Final Report PDF को Google Drive पर अपलोड करें (Share setting में <strong>"Anyone with the link"</strong> चालू रखें) और लिंक नीचे पेस्ट करके सबमिट करें।</p>
       <form id="final-form">
-        <label for="report_url">Final Report Google Drive / PDF Link *</label>
+        <label for="report_url">Report Link (Google Drive / PDF URL) *</label>
         <input id="report_url" type="url" required placeholder="https://drive.google.com/file/d/...">
-        <button type="submit" id="submit-report-btn" class="btn btn-dark" style="margin-top:1rem;">Final Report Submit Karein</button>
+        <button type="submit" id="submit-report-btn" class="btn btn-dark" style="margin-top:1rem;">Final Report Submit करें</button>
         <div id="final-msg" class="msg"></div>
       </form>
     </div>
@@ -148,21 +153,20 @@
   const SUPABASE_ANON_KEY = "sb_publishable_hs54cgHBXz5d48TGvU0Fug_Pkxg5gzX";
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Agar daily_logs table me column names alag hon to yahan se change karein
-  const COL = {
-    certId: "certificate_id",
-    date: "log_date",
-    hours: "hours_spent",
-    work: "work_done"
-  };
-
   document.getElementById("logout-btn").onclick = async () => {
     await sb.auth.signOut();
     window.location.href = "login.html";
   };
 
-  // Default aaj ki date set karein
+  // Aaj ki date set karein
   document.getElementById("log_date").value = new Date().toISOString().split("T")[0];
+
+  // Live character counter (10 - 1000 check ke liye)
+  const activityEl = document.getElementById("activity");
+  const charCountEl = document.getElementById("char-count");
+  activityEl.addEventListener("input", () => {
+    charCountEl.textContent = activityEl.value.length;
+  });
 
   let myCerts = [];
   let selectedCert = null;
@@ -173,47 +177,64 @@
     return new Date(safe).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
   };
 
+  const STATUS_TEXT = {
+    submitted: "Submitted (समीक्षा बाकी)",
+    approved: "Approved (मंजूर)",
+    rejected: "Rejected (अस्वीकार)"
+  };
+
   async function loadLogsForCert(cert) {
     selectedCert = cert;
-    const totalReq = cert.internships?.total_hours || 120;
+    const info = cert.internships || {};
+    const totalHours = info.total_hours || 60;
+    const estDays = Math.max(1, Math.round(totalHours / 4)); // 4 ghante/din ke hisab se anumanit din
     const isLocked = cert.work_status === "submitted" || cert.work_status === "approved";
 
-    document.getElementById("status-pill").textContent = "Status: " + (cert.work_status || "in_progress").toUpperCase();
+    document.getElementById("batch-meta").innerHTML = `
+      <span><strong>Course:</strong> ${info.title || "-"}</span>
+      <span><strong>Duration:</strong> ${info.duration_weeks || "-"} Weeks (${totalHours} Hours)</span>
+      <span><strong>Certificate No:</strong> ${cert.certificate_no || "-"}</span>
+    `;
+
+    document.getElementById("status-stat").textContent = "Work Status: " + (cert.work_status || "in_progress").toUpperCase();
     document.getElementById("entry-card").hidden = isLocked;
     document.getElementById("submit-card").hidden = isLocked;
     if (cert.report_url) document.getElementById("report_url").value = cert.report_url;
 
     const tbody = document.getElementById("logs-tbody");
-    tbody.innerHTML = `<tr><td colspan="3">Logs load ho rahe hain...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4">लॉग्स लोड हो रहे हैं...</td></tr>`;
 
     const { data: logs, error } = await sb
       .from("daily_logs")
       .select("*")
-      .eq(COL.certId, cert.id)
-      .order(COL.date, { ascending: false });
+      .eq("certificate_id", cert.id)
+      .order("log_date", { ascending: false });
 
     if (error) {
-      tbody.innerHTML = `<tr><td colspan="3" style="color:red">Error: ${error.message}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="color:red">Error: ${error.message}</td></tr>`;
       return;
     }
 
     const list = logs || [];
-    const sumHours = list.reduce((acc, row) => acc + Number(row[COL.hours] || 0), 0);
-    const pct = Math.min(100, Math.round((sumHours / totalReq) * 100));
+    const approvedCount = list.filter(r => r.status === "approved").length;
+    const submittedCount = list.length;
+    const pct = Math.min(100, Math.round((submittedCount / estDays) * 100));
 
-    document.getElementById("hours-stat").textContent = `Poore hue ghante: ${sumHours} / ${totalReq} Hours (${pct}%)`;
+    document.getElementById("days-stat").textContent =
+      `कुल जमा Logs: ${submittedCount} दिन | Approved: ${approvedCount} दिन (लक्ष्य: ~${estDays} दिन / ${totalHours} Hours)`;
     document.getElementById("progress-bar").style.width = pct + "%";
 
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="3">Abhi tak koi log entry darj nahi ki gayi hai.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4">अभी तक कोई लॉग एंट्री दर्ज नहीं की गई है। ऊपर दिए फॉर्म से आज की Activity जोड़ें।</td></tr>`;
       return;
     }
 
     tbody.innerHTML = list.map(r => `
       <tr>
-        <td style="white-space:nowrap;font-weight:600">${fmtDate(r[COL.date])}</td>
-        <td><strong>${r[COL.hours] || 0} hrs</strong></td>
-        <td>${(r[COL.work] || "").replace(/</g, "&lt;")}</td>
+        <td style="white-space:nowrap;font-weight:600">${fmtDate(r.log_date)}</td>
+        <td>${(r.activity || "").replace(/</g, "&lt;")}</td>
+        <td><span class="badge st-${r.status}">${STATUS_TEXT[r.status] || r.status}</span></td>
+        <td>${r.remarks ? (r.remarks).replace(/</g, "&lt;") : "-"}</td>
       </tr>
     `).join("");
   }
@@ -227,7 +248,7 @@
 
     const { data: certs, error } = await sb
       .from("certificates")
-      .select("*, internships(title, domain, total_hours)")
+      .select("*, internships(title, domain, duration_weeks, total_hours)")
       .eq("payment_status", "paid")
       .order("created_at", { ascending: false });
 
@@ -241,7 +262,7 @@
 
     const sel = document.getElementById("cert-select");
     sel.innerHTML = certs.map((c, idx) =>
-      `<option value="${idx}">${c.internships?.title || "Internship"} (${c.certificate_no || "Enrolled"})</option>`
+      `<option value="${idx}">${c.internships?.title || "Internship"} — ${c.certificate_no || "Enrolled"}</option>`
     ).join("");
 
     sel.onchange = () => loadLogsForCert(myCerts[sel.value]);
@@ -253,35 +274,45 @@
     e.preventDefault();
     if (!selectedCert) return;
 
+    const activityText = activityEl.value.trim();
+    if (activityText.length < 10) {
+      alert("कृपया Activity विवरण कम से कम 10 अक्षरों में लिखें।");
+      return;
+    }
+
     const btn = document.getElementById("add-log-btn");
     const msg = document.getElementById("log-msg");
     btn.disabled = true;
     msg.className = "msg";
 
     const payload = {
-      [COL.certId]: selectedCert.id,
-      [COL.date]: document.getElementById("log_date").value,
-      [COL.hours]: parseFloat(document.getElementById("hours_spent").value),
-      [COL.work]: document.getElementById("work_done").value.trim()
+      certificate_id: selectedCert.id,
+      log_date: document.getElementById("log_date").value,
+      activity: activityText,
+      status: "submitted"
     };
 
     const { error } = await sb.from("daily_logs").insert(payload);
     btn.disabled = false;
 
     if (error) {
-      msg.textContent = "Error: " + error.message;
+      if (error.message.includes("daily_logs_certificate_id_log_date_key")) {
+        msg.textContent = "इस तारीख़ (Date) की लॉग एंट्री पहले ही जमा हो चुकी है। कृपया दूसरी तारीख़ चुनें।";
+      } else {
+        msg.textContent = "Error: " + error.message;
+      }
       msg.className = "msg err";
       return;
     }
 
-    // Status ko in_progress update karein agar applied hai
     if (selectedCert.work_status === "applied") {
       await sb.from("certificates").update({ work_status: "in_progress" }).eq("id", selectedCert.id);
       selectedCert.work_status = "in_progress";
     }
 
-    document.getElementById("work_done").value = "";
-    msg.textContent = "Aaj ki log entry save ho gayi!";
+    activityEl.value = "";
+    charCountEl.textContent = "0";
+    msg.textContent = "आज की Daily Log सफलतापूर्वक सेव हो गई!";
     msg.className = "msg ok";
     await loadLogsForCert(selectedCert);
   };
@@ -291,7 +322,7 @@
     e.preventDefault();
     if (!selectedCert) return;
 
-    if (!confirm("Kya aap pakka final report submit karna chahte hain? Iske baad logbook lock ho jayegi.")) return;
+    if (!confirm("क्या आप वाकई Final Report जमा करना चाहते हैं? सबमिट करने के बाद लॉगबुक लॉक हो जाएगी।")) return;
 
     const btn = document.getElementById("submit-report-btn");
     const msg = document.getElementById("final-msg");
@@ -315,7 +346,7 @@
     } else {
       selectedCert.work_status = "submitted";
       selectedCert.report_url = reportUrl;
-      msg.textContent = "Final report safaltapoorvak submit ho gayi! Admin approval ke baad certificate ready ho jayega.";
+      msg.textContent = "Final Report सफलतापूर्वक जमा हो गई! मेंटर समीक्षा (Review) के बाद आपका Certificate तैयार हो जाएगा।";
       msg.className = "msg ok";
       await loadLogsForCert(selectedCert);
     }
