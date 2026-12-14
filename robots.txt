@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard.html
+Disallow: /logbook.html
+Disallow: /profile.html
+
+Sitemap: https://studentseva.in/sitemap.xml
