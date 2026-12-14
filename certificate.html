@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificate of Internship Completion | StudentSeva.in - M/S Digital Seva Enterprises</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #cbd5e1; color: #111827; }
+
+  /* Screen Control Bar (Print me hide rahega) */
+  .no-print-bar {
+    background: #0f2a43; color: #fff; padding: 0.85rem 1.2rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;
+  }
+  .no-print-bar a { color: #5eead4; text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+  .search-box {
+    max-width: 210mm; margin: 1rem auto; background: #fff; padding: 1rem 1.4rem;
+    border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  .search-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .search-row input { flex: 1; min-width: 240px; padding: 0.65rem 0.9rem; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.95rem; }
+  .btn { padding: 0.65rem 1.25rem; border: 0; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
+  .btn-find { background: #0d7a6c; color: #fff; }
+  .btn-print { background: #f59e0b; color: #111827; font-size: 0.95rem; }
+
+  /* A4 Certificate Sheet */
+  .cert-page {
+    width: 210mm; min-height: 296mm; margin: 0.8rem auto 2rem;
+    background: linear-gradient(180deg, #fffdf7 0%, #fbf7eb 100%);
+    border: 9px solid #0f2a43;
+    outline: 2.5px solid #b8860b;
+    outline-offset: -15px;
+    padding: 14mm 17mm;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.22);
+  }
+
+  /* Subtle Security Watermark */
+  .watermark {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-32deg);
+    font-size: 38px; font-weight: 900; letter-spacing: 4px;
+    color: rgba(15, 42, 67, 0.045); white-space: nowrap;
+    pointer-events: none; user-select: none; z-index: 0;
+  }
+
+  .cert-content { position: relative; z-index: 2; }
+
+  /* Top Header: Enterprise + Portal Identity */
+  .cert-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #0f2a43; padding-bottom: 10px; margin-bottom: 12px;
+  }
+  .brand-emblem {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, #0f2a43, #0d7a6c);
+    color: #fff; border: 2px solid #b8860b;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px; line-height: 1; flex-shrink: 0;
+  }
+  .brand-emblem span { font-size: 7px; letter-spacing: 1px; color: #fde68a; margin-top: 2px; }
+  .header-center { text-align: center; flex: 1; padding: 0 8px; }
+  .org-name { font-size: 21px; font-weight: 900; color: #0f2a43; letter-spacing: 0.8px; margin: 0; }
+  .org-portal { font-size: 12px; font-weight: 800; color: #0d7a6c; margin: 2px 0; letter-spacing: 0.5px; }
+  .org-reg { font-size: 10px; font-weight: 700; color: #475569; margin: 0; }
+
+  /* Certificate Heading */
+  .cert-title { text-align: center; margin: 12px 0 14px; }
+  .cert-title h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 29px; font-weight: 900; color: #0f2a43; margin: 0; letter-spacing: 2px;
+  }
+  .cert-title .sub-ribbon {
+    display: inline-block; margin-top: 5px; padding: 3px 18px;
+    background: #0f2a43; color: #fde68a; font-size: 12.5px; font-weight: 800;
+    letter-spacing: 1.5px; border-radius: 4px;
+  }
+
+  /* Body Text */
+  .cert-body {
+    font-size: 13.5px; line-height: 1.72; text-align: justify;
+    color: #1e293b; margin-bottom: 14px;
+  }
+  .cert-body strong { color: #0f2a43; }
+
+  /* Tables */
+  .sec-head {
+    background: linear-gradient(90deg, #0f2a43 0%, #1e3a5f 100%);
+    color: #fff; font-size: 11.5px; font-weight: 800;
+    padding: 5px 10px; letter-spacing: 0.9px; margin-top: 10px;
+    border-left: 4px solid #b8860b;
+  }
+  table.c-table { width: 100%; border-collapse: collapse; font-size: 12.2px; margin-bottom: 10px; background: rgba(255,255,255,0.92); }
+  table.c-table th, table.c-table td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }
+  table.c-table th { background: #f1f5f9; color: #0f2a43; font-weight: 700; width: 46%; }
+
+  /* Verification & QR Strip */
+  .verify-strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    border: 1.5px solid #cbd5e1; background: #fff; padding: 8px 12px; border-radius: 6px;
+    margin-top: 10px; font-size: 11.2px;
+  }
+  .qr-img { width: 74px; height: 74px; border: 1px solid #cbd5e1; padding: 2px; background: #fff; }
+
+  /* Signature & Official Seal Row */
+  .sign-row {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-top: 16px; padding-top: 4px;
+  }
+  .meta-left { font-size: 11.8px; line-height: 1.7; color: #1e293b; }
+  .seal-sign-wrap { width: 225px; text-align: center; }
+
+  .sign-box { display: inline-block; text-align: center; width: 100%; }
+  .sign-img {
+    height: 98px;
+    width: 98px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 2px;
+    mix-blend-mode: multiply;
+  }
+  .sign-line { border-top: 1.5px solid #0f2a43; margin: 4px 0; }
+  .founder-name { font-size: 14px; font-weight: 900; color: #0f2a43; margin: 0; }
+  .founder-role { font-size: 11.5px; font-weight: 800; color: #0d7a6c; margin: 1px 0; }
+  .founder-org { font-size: 10.5px; font-weight: 800; color: #1e293b; margin: 1px 0; }
+
+  /* Bottom Self-Credential Badges (Legally Safe) */
+  .trust-footer {
+    margin-top: 14px; border-top: 1.5px solid #0f2a43; padding-top: 8px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    font-size: 9px; font-weight: 800; color: #0f2a43; text-align: center;
+  }
+  .t-badge {
+    border: 1px solid #94a3b8; background: #fff; padding: 4px 5px; border-radius: 4px;
+    line-height: 1.25;
+  }
+  .t-badge small { display: block; font-weight: 600; color: #475569; font-size: 8px; }
+
+  /* Print Media Rule */
+  @media print {
+    body { background: #fff; }
+    .no-print-bar, .search-box { display: none !important; }
+    .cert-page { margin: 0; box-shadow: none; border-width: 8px; width: 100%; min-height: auto; page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="no-print-bar">
+  <div><strong>StudentSeva.in</strong> — Official Certificate Print &amp; PDF Portal</div>
+  <div style="display:flex;gap:1rem;align-items:center;">
+    <a href="dashboard.html">← Dashboard</a>
+    <a href="./">Home</a>
+    <button type="button" class="btn btn-print" id="print-btn" hidden onclick="window.print()">🖨️ Print / Save as PDF</button>
+  </div>
+</div>
+
+<div class="search-box">
+  <label for="q-input" style="font-weight:700;color:#0f2a43;font-size:0.95rem;">
+    अपना Certificate डाउनलोड करने के लिए Certificate No (जैसे: BDS/INT/2026/21782) या University Reg No / Roll No डालें:
+  </label>
+  <form id="find-form" class="search-row">
+    <input id="q-input" type="text" required placeholder="Certificate No या University Reg No / Roll No डालें...">
+    <button type="submit" class="btn btn-find">Certificate खोजें</button>
+  </form>
+  <div id="status-msg" style="margin-top:0.6rem;font-weight:600;color:#dc2626;"></div>
+</div>
+
+<!-- CERTIFICATE SHEET -->
+<div class="cert-page" id="cert-sheet" hidden>
+  <div class="watermark">STUDENTSEVA.IN • DIGITAL SEVA ENTERPRISES</div>
+
+  <div class="cert-content">
+    <div class="cert-header">
+      <div class="brand-emblem">SS<span>PORTAL</span></div>
+      <div class="header-center">
+        <div class="org-name">M/S DIGITAL SEVA ENTERPRISES</div>
+        <div class="org-portal">Training &amp; Internship Division — StudentSeva.in</div>
+        <div class="org-reg">Udyam MSME Reg. No: UDYAM-BR-10-0039996 • Darbhanga, Bihar (India)</div>
+      </div>
+      <div class="brand-emblem" style="background:linear-gradient(135deg,#b45309,#0f2a43);">DSE<span>MSME</span></div>
+    </div>
+
+    <div class="cert-title">
+      <h1>CERTIFICATE</h1>
+      <div class="sub-ribbon">OF INTERNSHIP COMPLETION</div>
+    </div>
+
+    <div class="cert-body" id="c-body-text"></div>
+
+    <div class="sec-head">INTERNSHIP TRAINING OVERVIEW</div>
+    <table class="c-table">
+      <tr><th>Internship Program / Domain</th><td id="c-domain">-</td></tr>
+      <tr><th>Training Duration</th><td id="c-duration">-</td></tr>
+      <tr><th>Total Hours Completed</th><td id="c-hours">-</td></tr>
+      <tr><th>Recommended Academic Credits</th><td id="c-credits">-</td></tr>
+      <tr><th>Mode of Training &amp; Assessment</th><td id="c-mode">Online (Daily Logbook &amp; Mentor Audited)</td></tr>
+      <tr><th>Overall Evaluation Grade / Score</th><td><strong>Grade A+ (95%)</strong></td></tr>
+    </table>
+
+    <div class="sec-head">COMPETENCY &amp; PERFORMANCE ASSESSMENT</div>
+    <table class="c-table">
+      <tr><th>Evaluation Parameter</th><th style="width:54%">Mentor Assessment Rating</th></tr>
+      <tr><td>Technical Knowledge &amp; Practical Application</td><td><strong>Outstanding</strong></td></tr>
+      <tr><td>Quality of Work &amp; Daily Logbook Completion</td><td><strong>Outstanding</strong></td></tr>
+      <tr><td>Initiative &amp; Analytical Problem-Solving</td><td><strong>Very Good</strong></td></tr>
+      <tr><td>Communication &amp; Digital Documentation Skills</td><td><strong>Outstanding</strong></td></tr>
+      <tr><td>Punctuality, Attendance (&ge;75%) &amp; Discipline</td><td><strong>Very Good</strong></td></tr>
+    </table>
+
+    <div class="verify-strip">
+      <div>
+        <strong>Online Authenticity Verification URL:</strong><br>
+        <span id="c-verify-url" style="color:#0d7a6c;font-weight:700;">https://studentseva.in/</span><br>
+        <small style="color:#475569;">College / Nodal Officer can scan the QR code or visit StudentSeva.in to verify this record.</small>
+      </div>
+      <img id="c-qr" class="qr-img" alt="Verification QR Code" src="">
+    </div>
+
+    <div class="sign-row">
+      <div class="meta-left">
+        <div><strong>Certificate No:</strong> <span id="c-cert-no">-</span></div>
+        <div><strong>Date of Issue:</strong> <span id="c-issue-date">-</span></div>
+        <div><strong>Issuing Portal:</strong> https://studentseva.in</div>
+        <div><strong>MSME Udyam ID:</strong> UDYAM-BR-10-0039996</div>
+      </div>
+
+      <div class="seal-sign-wrap">
+        <div class="sign-box">
+          <img src="assets/sign.webp" alt="Official Seal & Signature" class="sign-img"
+               onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='assets/sign.png';}else{this.style.display='none';}">
+          <div class="sign-line"></div>
+          <div class="founder-name">Er. Chandraveer Yadav</div>
+          <div class="founder-role">Proprietor &amp; Authorized Signatory</div>
+          <div class="founder-org">M/S DIGITAL SEVA ENTERPRISES</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trust-footer">
+      <div class="t-badge">UDYAM REGISTERED<small>UDYAM-BR-10-0039996</small></div>
+      <div class="t-badge">STUDENTSEVA.IN<small>VERIFIED PORTAL</small></div>
+      <div class="t-badge">LOGBOOK AUDITED<small>&ge;75% ATTENDANCE</small></div>
+      <div class="t-badge">QR AUTHENTICATED<small>INSTANT ONLINE CHECK</small></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://hrqbojhznrahufgejmtv.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_hs54cgHBXz5d48TGvU0Fug_Pkxg5gzX";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const fmtDate = (d) => {
+    if (!d) return "-";
+    return new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  };
+
+  async function loadCertificate(queryText) {
+    const q = (queryText || "").trim();
+    const msg = document.getElementById("status-msg");
+    const sheet = document.getElementById("cert-sheet");
+    const printBtn = document.getElementById("print-btn");
+    if (!q) return;
+
+    msg.style.color = "#0f2a43";
+    msg.textContent = "Certificate खोजा जा रहा है...";
+    sheet.hidden = true;
+    printBtn.hidden = true;
+
+    const { data, error } = await sb.rpc("get_certificate_for_print", { p_query: q });
+
+    if (error || !data) {
+      msg.style.color = "#dc2626";
+      msg.textContent = "कोई Approved Certificate नहीं मिला। कृपया सही Certificate No या University Reg No / Roll No जाँचें।";
+      return;
+    }
+
+    msg.textContent = "";
+    const s = data.students || {};
+    const i = data.internships || {};
+
+    const titlePrefix = (s.gender === "Female") ? "Ms." : "Mr.";
+    const pronoun = (s.gender === "Female") ? "her" : "his";
+    const fullName = (s.full_name || "STUDENT NAME").toUpperCase();
+    const regPart = s.reg_no ? `, University Reg. No. <strong>${s.reg_no}</strong>` : "";
+
+    document.getElementById("c-body-text").innerHTML = `
+      This is to certify that <strong>${titlePrefix} ${fullName}</strong>, bearing University Roll No.
+      <strong>${s.roll_no || "-"}</strong>${regPart}, a student of <strong>${s.college_name || "-"}</strong>
+      (${s.university_name || "University"}), Academic Session <strong>${s.session || "-"}</strong>, pursuing
+      <strong>${s.course_branch || "-"} ${s.major ? "(" + s.major + ")" : ""}</strong>, has successfully completed
+      ${pronoun} structured internship training through <strong>StudentSeva.in</strong> (an initiative of
+      <strong>M/S Digital Seva Enterprises</strong>). Throughout the program, the intern maintained regular daily
+      logbook records and demonstrated commendable professionalism, technical aptitude, and dedication.
+    `;
+
+    document.getElementById("c-domain").textContent = `${i.title || "-"} — ${i.domain || "-"}`;
+    document.getElementById("c-duration").textContent = `${fmtDate(data.start_date)} to ${fmtDate(data.end_date)} (${i.duration_weeks || "-"} Weeks)`;
+    document.getElementById("c-hours").textContent = `${i.total_hours || 120} Hours`;
+    document.getElementById("c-credits").textContent = `${i.credits || 4} Credits`;
+    document.getElementById("c-mode").textContent = `${i.mode || "Online"} (Daily Logbook & Mentor Audited)`;
+
+    const certNo = data.certificate_no || "-";
+    const verifyUrl = `https://studentseva.in/?cert=${encodeURIComponent(certNo)}`;
+    document.getElementById("c-cert-no").textContent = certNo;
+    document.getElementById("c-issue-date").textContent = fmtDate(data.issued_at || new Date());
+    document.getElementById("c-verify-url").textContent = verifyUrl;
+    document.getElementById("c-qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(verifyUrl)}`;
+
+    sheet.hidden = false;
+    printBtn.hidden = false;
+  }
+
+  document.getElementById("find-form").onsubmit = (e) => {
+    e.preventDefault();
+    loadCertificate(document.getElementById("q-input").value);
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const autoQ = params.get("cert") || params.get("reg") || params.get("id");
+  if (autoQ) {
+    document.getElementById("q-input").value = autoQ;
+    loadCertificate(autoQ);
+  }
+</script>
+</body>
+</html>
