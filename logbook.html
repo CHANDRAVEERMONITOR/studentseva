@@ -199,9 +199,10 @@
     document.getElementById("submit-card").hidden = isLocked;
 
     const lockBanner = document.getElementById("locked-banner");
-    if (cert.work_status === "approved") {
-      lockBanner.hidden = false;
-      lockBanner.innerHTML = `✅ बधाई हो! आपकी लॉगबुक मंजूर हो चुकी है और आपका सर्टिफिकेट जारी कर दिया गया है। <a href="dashboard.html" style="color:#0d7a6c;font-weight:800;">Dashboard पर देखें →</a>`;
+   if (cert.work_status === "approved") {
+  lockBanner.hidden = false;
+  lockBanner.innerHTML = `✅ बधाई हो! आपकी लॉगबुक मंजूर हो चुकी है। <a href="certificate.html?cert=${encodeURIComponent(cert.certificate_no)}" style="color:#0d7a6c;font-weight:800;">🎓 यहाँ क्लिक करके Certificate Print / PDF Save करें →</a>`;
+}
     } else if (cert.work_status === "submitted") {
       lockBanner.hidden = false;
       lockBanner.textContent = "⏳ आपकी लॉगबुक फाइनल समीक्षा (Admin Approval) के लिए जमा हो चुकी है। अप्रूव होते ही आपका सर्टिफिकेट जारी हो जाएगा।";
