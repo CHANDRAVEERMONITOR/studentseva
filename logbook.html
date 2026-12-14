@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>डेली लॉगबुक और रिपोर्ट | StudentSeva.in</title>
+<title>डेली लॉगबुक और सबमिशन | StudentSeva.in</title>
 <meta name="theme-color" content="#0f2a43">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
@@ -47,6 +47,7 @@
   .msg { margin-top: 0.9rem; padding: 0.75rem; border-radius: 8px; font-weight: 600; display: none; }
   .msg.ok { display: block; background: #dcfce7; color: #166534; }
   .msg.err { display: block; background: #fee2e2; color: #991b1b; }
+  .locked-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 1rem; border-radius: 8px; font-weight: 600; margin-bottom: 1.2rem; }
   footer { background: var(--brand); color: #cbd5e1; text-align: center; padding: 1.5rem; margin-top: 3rem; font-size: 0.9rem; }
   footer a { color: #fff; margin: 0 0.6rem; text-decoration: none; }
 </style>
@@ -88,6 +89,8 @@
       <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
     </div>
 
+    <div id="locked-banner" class="locked-banner" hidden></div>
+
     <!-- Add Daily Log Form -->
     <div class="card" id="entry-card">
       <h2 style="margin-top:0">आज की Activity दर्ज करें</h2>
@@ -99,7 +102,7 @@
 
         <div style="margin-top:1rem;">
           <label for="activity">Activity / कार्य विवरण (कम से कम 10 और अधिकतम 1000 अक्षर) *</label>
-          <textarea id="activity" rows="4" minlength="10" maxlength="1000" required placeholder="उदाहरण: आज मेंटर के निर्देशानुसार प्रोजेक्ट टॉपिक पर रिसर्च किया, डेटा एकत्र किया और रिपोर्ट का पहला ड्राफ्ट तैयार किया..."></textarea>
+          <textarea id="activity" rows="4" minlength="10" maxlength="1000" required placeholder="उदाहरण: आज मेंटर के निर्देशानुसार प्रोजेक्ट टॉपिक पर रिसर्च किया, डेटा एकत्र किया और कार्य का अभ्यास पूरा किया..."></textarea>
           <div class="char-hint"><span id="char-count">0</span> / 1000 अक्षर</div>
         </div>
 
@@ -126,16 +129,12 @@
       </table>
     </div>
 
-    <!-- Final Report Submission -->
+    <!-- Direct Final Logbook Submission (No URL required) -->
     <div class="card" id="submit-card">
-      <h2 style="margin-top:0">Final Project Report जमा करें (Certificate के लिए)</h2>
-      <p style="font-size:0.93rem;color:#475569;">जब आपकी निर्धारित अवधि की लॉगबुक पूरी हो जाए, तो अपनी Final Report PDF को Google Drive पर अपलोड करें (Share setting में <strong>"Anyone with the link"</strong> चालू रखें) और लिंक नीचे पेस्ट करके सबमिट करें।</p>
-      <form id="final-form">
-        <label for="report_url">Report Link (Google Drive / PDF URL) *</label>
-        <input id="report_url" type="url" required placeholder="https://drive.google.com/file/d/...">
-        <button type="submit" id="submit-report-btn" class="btn btn-dark" style="margin-top:1rem;">Final Report Submit करें</button>
-        <div id="final-msg" class="msg"></div>
-      </form>
+      <h2 style="margin-top:0">फाइनल समीक्षा के लिए लॉगबुक सबमिट करें (Certificate के लिए)</h2>
+      <p style="font-size:0.93rem;color:#475569;">जब आपकी निर्धारित अवधि की सभी Daily Logbook एंट्री पूरी हो जाएं, तो नीचे दिए बटन पर क्लिक करके अपनी लॉगबुक मेंटर/एडमिन की अंतिम मंज़ूरी (Approval) के लिए जमा करें।</p>
+      <button type="button" id="submit-final-btn" class="btn btn-dark">Logbook Final Submit करें →</button>
+      <div id="final-msg" class="msg"></div>
     </div>
   </div>
 </div></main>
@@ -158,10 +157,8 @@
     window.location.href = "login.html";
   };
 
-  // Aaj ki date set karein
   document.getElementById("log_date").value = new Date().toISOString().split("T")[0];
 
-  // Live character counter (10 - 1000 check ke liye)
   const activityEl = document.getElementById("activity");
   const charCountEl = document.getElementById("char-count");
   activityEl.addEventListener("input", () => {
@@ -170,6 +167,7 @@
 
   let myCerts = [];
   let selectedCert = null;
+  let currentLogsCount = 0;
 
   const fmtDate = (d) => {
     if (!d) return "-";
@@ -187,7 +185,7 @@
     selectedCert = cert;
     const info = cert.internships || {};
     const totalHours = info.total_hours || 60;
-    const estDays = Math.max(1, Math.round(totalHours / 4)); // 4 ghante/din ke hisab se anumanit din
+    const estDays = Math.max(1, Math.round(totalHours / 4));
     const isLocked = cert.work_status === "submitted" || cert.work_status === "approved";
 
     document.getElementById("batch-meta").innerHTML = `
@@ -199,7 +197,17 @@
     document.getElementById("status-stat").textContent = "Work Status: " + (cert.work_status || "in_progress").toUpperCase();
     document.getElementById("entry-card").hidden = isLocked;
     document.getElementById("submit-card").hidden = isLocked;
-    if (cert.report_url) document.getElementById("report_url").value = cert.report_url;
+
+    const lockBanner = document.getElementById("locked-banner");
+    if (cert.work_status === "approved") {
+      lockBanner.hidden = false;
+      lockBanner.innerHTML = `✅ बधाई हो! आपकी लॉगबुक मंजूर हो चुकी है और आपका सर्टिफिकेट जारी कर दिया गया है। <a href="dashboard.html" style="color:#0d7a6c;font-weight:800;">Dashboard पर देखें →</a>`;
+    } else if (cert.work_status === "submitted") {
+      lockBanner.hidden = false;
+      lockBanner.textContent = "⏳ आपकी लॉगबुक फाइनल समीक्षा (Admin Approval) के लिए जमा हो चुकी है। अप्रूव होते ही आपका सर्टिफिकेट जारी हो जाएगा।";
+    } else {
+      lockBanner.hidden = true;
+    }
 
     const tbody = document.getElementById("logs-tbody");
     tbody.innerHTML = `<tr><td colspan="4">लॉग्स लोड हो रहे हैं...</td></tr>`;
@@ -216,12 +224,12 @@
     }
 
     const list = logs || [];
+    currentLogsCount = list.length;
     const approvedCount = list.filter(r => r.status === "approved").length;
-    const submittedCount = list.length;
-    const pct = Math.min(100, Math.round((submittedCount / estDays) * 100));
+    const pct = Math.min(100, Math.round((currentLogsCount / estDays) * 100));
 
     document.getElementById("days-stat").textContent =
-      `कुल जमा Logs: ${submittedCount} दिन | Approved: ${approvedCount} दिन (लक्ष्य: ~${estDays} दिन / ${totalHours} Hours)`;
+      `कुल जमा Logs: ${currentLogsCount} दिन | Approved: ${approvedCount} दिन (लक्ष्य: ~${estDays} दिन / ${totalHours} Hours)`;
     document.getElementById("progress-bar").style.width = pct + "%";
 
     if (!list.length) {
@@ -317,25 +325,24 @@
     await loadLogsForCert(selectedCert);
   };
 
-  // Final Report Submit
-  document.getElementById("final-form").onsubmit = async (e) => {
-    e.preventDefault();
+  // Direct Logbook Final Submit (No report_url column used)
+  document.getElementById("submit-final-btn").onclick = async () => {
     if (!selectedCert) return;
+    if (currentLogsCount === 0) {
+      alert("कम से कम 1 Daily Log एंट्री दर्ज करने के बाद ही फाइनल सबमिट करें।");
+      return;
+    }
 
-    if (!confirm("क्या आप वाकई Final Report जमा करना चाहते हैं? सबमिट करने के बाद लॉगबुक लॉक हो जाएगी।")) return;
+    if (!confirm("क्या आपकी सभी Daily Logbook एंट्री पूरी हो गई हैं? फाइनल सबमिट करने के बाद लॉगबुक लॉक हो जाएगी और अप्रूवल के लिए भेज दी जाएगी।")) return;
 
-    const btn = document.getElementById("submit-report-btn");
+    const btn = document.getElementById("submit-final-btn");
     const msg = document.getElementById("final-msg");
     btn.disabled = true;
     msg.className = "msg";
 
-    const reportUrl = document.getElementById("report_url").value.trim();
     const { error } = await sb
       .from("certificates")
-      .update({
-        report_url: reportUrl,
-        work_status: "submitted"
-      })
+      .update({ work_status: "submitted" })
       .eq("id", selectedCert.id);
 
     btn.disabled = false;
@@ -345,8 +352,7 @@
       msg.className = "msg err";
     } else {
       selectedCert.work_status = "submitted";
-      selectedCert.report_url = reportUrl;
-      msg.textContent = "Final Report सफलतापूर्वक जमा हो गई! मेंटर समीक्षा (Review) के बाद आपका Certificate तैयार हो जाएगा।";
+      msg.textContent = "आपकी लॉगबुक सफलतापूर्वक जमा हो गई है! मेंटर अप्रूवल के बाद आपका सर्टिफिकेट जारी हो जाएगा।";
       msg.className = "msg ok";
       await loadLogsForCert(selectedCert);
     }
