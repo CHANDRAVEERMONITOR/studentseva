@@ -390,7 +390,7 @@
       req = req.or(`certificate_no.ilike.${query},verification_hash.eq.${query}`);
     }
 
-    const { data, error } = await req.maybeSingle();
+    const { data, error } = await sb.rpc("verify_certificate_public", { p_query: query });
     btn.disabled = false;
     btn.textContent = "Verify Certificate →";
 
