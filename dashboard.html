@@ -231,7 +231,10 @@
         `;
       }).join("");
     }
-
+${c.work_status === "approved"
+  ? `<a href="certificate.html?cert=${encodeURIComponent(c.certificate_no)}" class="btn" style="background:#059669;margin-top:0.6rem;display:inline-block;">🎓 Print / Download Certificate</a>`
+  : `<a href="logbook.html" class="btn" style="margin-top:0.6rem;display:inline-block;">📝 Daily Logbook खोलें</a>`
+}
     // 3. Available Courses (Profile complete hone par dashboard par bhi dikhayein)
     if (isProfileReady && Array.isArray(batchRes.data)) {
       const remaining = batchRes.data.filter(b => !enrolledBatchIds.has(b.id));
