@@ -75,7 +75,6 @@
   </div>
 
   <div id="logbook-area" hidden>
-    <!-- Course / Batch Selector -->
     <div class="card">
       <label for="cert-select">अपना Course / Internship Batch चुनें:</label>
       <select id="cert-select"></select>
@@ -91,7 +90,6 @@
 
     <div id="locked-banner" class="locked-banner" hidden></div>
 
-    <!-- Add Daily Log Form -->
     <div class="card" id="entry-card">
       <h2 style="margin-top:0">आज की Activity दर्ज करें</h2>
       <form id="log-form">
@@ -111,7 +109,6 @@
       </form>
     </div>
 
-    <!-- Previous Logs Table -->
     <h2>जमा की गई लॉगबुक सूची (Submitted Logs)</h2>
     <div class="card" style="overflow-x:auto;">
       <table>
@@ -129,7 +126,6 @@
       </table>
     </div>
 
-    <!-- Direct Final Logbook Submission (No URL required) -->
     <div class="card" id="submit-card">
       <h2 style="margin-top:0">फाइनल समीक्षा के लिए लॉगबुक सबमिट करें (Certificate के लिए)</h2>
       <p style="font-size:0.93rem;color:#475569;">जब आपकी निर्धारित अवधि की सभी Daily Logbook एंट्री पूरी हो जाएं, तो नीचे दिए बटन पर क्लिक करके अपनी लॉगबुक मेंटर/एडमिन की अंतिम मंज़ूरी (Approval) के लिए जमा करें।</p>
@@ -199,10 +195,9 @@
     document.getElementById("submit-card").hidden = isLocked;
 
     const lockBanner = document.getElementById("locked-banner");
-   if (cert.work_status === "approved") {
-  lockBanner.hidden = false;
-  lockBanner.innerHTML = `✅ बधाई हो! आपकी लॉगबुक मंजूर हो चुकी है। <a href="certificate.html?cert=${encodeURIComponent(cert.certificate_no)}" style="color:#0d7a6c;font-weight:800;">🎓 यहाँ क्लिक करके Certificate Print / PDF Save करें →</a>`;
-}
+    if (cert.work_status === "approved") {
+      lockBanner.hidden = false;
+      lockBanner.innerHTML = `✅ बधाई हो! आपकी लॉगबुक मंजूर हो चुकी है। <a href="certificate.html?cert=${encodeURIComponent(cert.certificate_no)}" style="color:#0d7a6c;font-weight:800;">🎓 यहाँ क्लिक करके Certificate Print / PDF Save करें →</a>`;
     } else if (cert.work_status === "submitted") {
       lockBanner.hidden = false;
       lockBanner.textContent = "⏳ आपकी लॉगबुक फाइनल समीक्षा (Admin Approval) के लिए जमा हो चुकी है। अप्रूव होते ही आपका सर्टिफिकेट जारी हो जाएगा।";
@@ -326,7 +321,7 @@
     await loadLogsForCert(selectedCert);
   };
 
-  // Direct Logbook Final Submit (No report_url column used)
+  // Direct Logbook Final Submit
   document.getElementById("submit-final-btn").onclick = async () => {
     if (!selectedCert) return;
     if (currentLogsCount === 0) {
