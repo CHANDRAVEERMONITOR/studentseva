@@ -44,6 +44,7 @@
   <nav>
     <a href="internships.html">Internships</a>
     <a href="logbook.html">Logbook</a>
+    <a href="certificate.html">Print Certificate</a>
     <a href="about.html">About</a>
     <a href="contact.html">Contact</a>
     <button type="button" id="logout-btn" class="btn-logout">Logout</button>
@@ -98,7 +99,7 @@
   const WORK_LABEL = {
     applied: "Dakhila hua",
     in_progress: "Kaam chal raha hai (Logbook bharein)",
-    submitted: "Report jama ho gayi (Review baaki)",
+    submitted: "Logbook jama ho gayi (Review baaki)",
     approved: "Manzoor (Certificate Ready)",
     rejected: "Asweekar"
   };
@@ -222,19 +223,19 @@
             <p><strong>Kaam ki Sthiti:</strong> ${WORK_LABEL[c.work_status] || c.work_status}</p>
             <div style="margin-top:0.9rem;display:flex;gap:0.7rem;flex-wrap:wrap;">
               ${!isPaid ? `<button class="btn" onclick="startPayment('${c.internship_id}', '')">Bhugtan Poora Karein (Pay Now)</button>` : ""}
-              ${isPaid ? `<a href="logbook.html" class="btn">Daily Logbook / Report Bharein</a>` : ""}
-              ${isPaid && c.work_status === "approved" && c.verification_hash
-                ? `<a href="./?hash=${c.verification_hash}#verify" class="btn" style="background:#0f2a43">Certificate Verify / Dekhein</a>`
+              ${isPaid ? `<a href="logbook.html" class="btn">📝 Daily Logbook खोलें</a>` : ""}
+              ${isPaid && c.work_status === "approved"
+                ? `<a href="certificate.html?cert=${encodeURIComponent(c.certificate_no)}" class="btn" style="background:#059669;">🎓 Print / Download Certificate</a>`
+                : ""}
+              ${isPaid && c.work_status === "approved" && c.certificate_no
+                ? `<a href="./?cert=${encodeURIComponent(c.certificate_no)}#verify" class="btn" style="background:#0f2a43;">✅ Certificate Verify</a>`
                 : ""}
             </div>
           </div>
         `;
       }).join("");
     }
-${c.work_status === "approved"
-  ? `<a href="certificate.html?cert=${encodeURIComponent(c.certificate_no)}" class="btn" style="background:#059669;margin-top:0.6rem;display:inline-block;">🎓 Print / Download Certificate</a>`
-  : `<a href="logbook.html" class="btn" style="margin-top:0.6rem;display:inline-block;">📝 Daily Logbook खोलें</a>`
-}
+
     // 3. Available Courses (Profile complete hone par dashboard par bhi dikhayein)
     if (isProfileReady && Array.isArray(batchRes.data)) {
       const remaining = batchRes.data.filter(b => !enrolledBatchIds.has(b.id));
