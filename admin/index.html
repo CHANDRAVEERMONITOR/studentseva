@@ -4,58 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin Panel | StudentSeva.in</title>
+<title>Advanced Admin Panel | StudentSeva.in</title>
 <meta name="theme-color" content="#0f2a43">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-  :root { --brand: #0f2a43; --accent: #0d7a6c; --bg: #f4f7f9; --card: #ffffff; --line: #d8e1e8; --text: #162432; }
+  :root { --brand: #0f2a43; --accent: #0d7a6c; --bg: #f1f5f9; --card: #ffffff; --line: #d8e1e8; --text: #162432; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-  header { background: var(--brand); color: #fff; padding: 1rem 1.2rem; position: sticky; top: 0; z-index: 20; }
-  .wrap { max-width: 1220px; margin: 0 auto; }
+  header { background: linear-gradient(135deg, #0f2a43, #0d5c63); color: #fff; padding: 1rem 1.2rem; position: sticky; top: 0; z-index: 20; border-bottom: 3px solid #f59e0b; }
+  .wrap { max-width: 1260px; margin: 0 auto; }
   header .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
   .logo { font-size: 1.35rem; font-weight: 800; color: #fff; text-decoration: none; }
   .logo span { color: #5eead4; }
   .nav-right { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; }
-  .nav-right a { color: #cbd5e1; text-decoration: none; font-weight: 600; }
+  .nav-right a { color: #fde68a; text-decoration: none; font-weight: 700; }
   .btn-logout { background: #dc2626; color: #fff; border: 0; padding: 0.45rem 0.95rem; border-radius: 7px; font-weight: 700; cursor: pointer; }
-  main { padding: 1.6rem 1.2rem 3rem; }
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-  .stat-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.3rem; }
-  .stat-card .num { font-size: 1.7rem; font-weight: 800; color: var(--brand); }
-  .stat-card .lbl { font-size: 0.85rem; color: #475569; font-weight: 600; }
+  main { padding: 1.5rem 1.2rem 3rem; }
+
+  /* Stats Grid */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; margin-bottom: 1.4rem; }
+  .stat-card { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+  .stat-card .num { font-size: 1.65rem; font-weight: 900; color: var(--brand); }
+  .stat-card .lbl { font-size: 0.84rem; color: #475569; font-weight: 700; }
+
+  /* Tabs */
   .tabs { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.3rem; border-bottom: 2px solid var(--line); padding-bottom: 0.7rem; }
-  .tab-btn { background: #e2e8f0; color: var(--text); border: 0; padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
+  .tab-btn { background: #e2e8f0; color: var(--text); border: 0; padding: 0.65rem 1.15rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
   .tab-btn.active { background: var(--brand); color: #fff; }
+
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.4rem; margin-bottom: 1.2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); overflow-x: auto; }
-  h2 { margin: 0 0 1rem; color: var(--brand); font-size: 1.25rem; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 780px; }
+  h2 { margin: 0 0 1rem; color: var(--brand); font-size: 1.22rem; border-left: 4px solid var(--accent); padding-left: 0.65rem; }
+
+  /* Filter Toolbar */
+  .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1rem; }
+  .search-inp { max-width: 300px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 840px; }
   th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { background: #f8fafc; color: var(--brand); font-weight: 700; }
   .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
   .b-paid, .b-approved, .b-active { background: #dcfce7; color: #166534; }
   .b-pending, .b-submitted { background: #fef3c7; color: #92400e; }
   .b-rejected, .b-inactive { background: #fee2e2; color: #991b1b; }
+  .b-in_progress, .b-applied { background: #e0f2fe; color: #075985; }
+
   .btn { padding: 0.5rem 0.9rem; background: var(--accent); color: #fff; border: 0; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-block; }
   .btn:hover { opacity: 0.92; }
   .btn-dark { background: var(--brand); }
+  .btn-gold { background: #d97706; color: #fff; }
   .btn-red { background: #dc2626; }
   .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
-  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; }
+
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.9rem; }
   label { display: block; font-weight: 700; font-size: 0.84rem; margin-bottom: 0.3rem; color: var(--brand); }
   input, select, textarea { width: 100%; padding: 0.62rem; border: 1.5px solid var(--line); border-radius: 7px; font: inherit; font-size: 0.92rem; }
-  .modal-bg { position: fixed; inset: 0; background: rgba(15,42,67,0.6); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,42,67,0.65); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
   .modal-bg.open { display: flex; }
-  .modal { background: #fff; border-radius: 12px; max-width: 820px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 1.5rem; }
+  .modal { background: #fff; border-radius: 12px; max-width: 860px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.5rem; }
   .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 0.7rem; margin-bottom: 1rem; }
 </style>
 </head>
 <body>
 
 <header><div class="wrap">
-  <a class="logo" href="../">Student<span>Seva</span> <small style="font-weight:500;font-size:0.85rem;">Admin</small></a>
+  <a class="logo" href="../">Student<span>Seva</span> <small style="font-weight:500;font-size:0.85rem;">Admin Control</small></a>
   <div class="nav-right">
     <span id="admin-email">Checking...</span>
+    <a href="../certificate.html" target="_blank">🎓 Print Cert</a>
     <a href="../internships.html" target="_blank">View Site</a>
     <button type="button" id="logout-btn" class="btn-logout">Logout</button>
   </div>
@@ -66,35 +84,40 @@
   <div class="stats-grid">
     <div class="stat-card"><div class="num" id="st-students">0</div><div class="lbl">Total Students</div></div>
     <div class="stat-card"><div class="num" id="st-paid">0</div><div class="lbl">Paid Enrollments</div></div>
-    <div class="stat-card"><div class="num" id="st-review">0</div><div class="lbl">Pending Review (Submitted)</div></div>
-    <div class="stat-card"><div class="num" id="st-approved">0</div><div class="lbl">Certificates Issued</div></div>
+    <div class="stat-card" style="border-top-color:#f59e0b;"><div class="num" id="st-revenue">₹0</div><div class="lbl">Total Collected Fees</div></div>
+    <div class="stat-card" style="border-top-color:#2563eb;"><div class="num" id="st-review">0</div><div class="lbl">Pending Review (Submitted)</div></div>
+    <div class="stat-card" style="border-top-color:#16a34a;"><div class="num" id="st-approved">0</div><div class="lbl">Certificates Issued</div></div>
   </div>
 
   <!-- Navigation Tabs -->
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('enrollments', this)">1. Enrollments & Certificates</button>
-    <button class="tab-btn" onclick="switchTab('batches', this)">2. Internship Batches (Price & Add)</button>
+    <button class="tab-btn active" onclick="switchTab('enrollments', this)">1. Enrollments &amp; Certificates</button>
+    <button class="tab-btn" onclick="switchTab('batches', this)">2. Internship Batches (Add / Edit)</button>
     <button class="tab-btn" onclick="switchTab('referrers', this)">3. Cyber Cafe Referrers</button>
+    <button class="tab-btn" onclick="switchTab('students', this)">4. All Registered Students</button>
   </div>
 
   <!-- TAB 1: ENROLLMENTS & LOGS REVIEW -->
   <section id="tab-enrollments">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.7rem;margin-bottom:1rem;">
+      <div class="toolbar">
         <h2 style="margin:0;">छात्र नामांकन और सर्टिफिकेट समीक्षा</h2>
-        <select id="filter-status" style="max-width:240px;" onchange="renderEnrollments()">
-          <option value="all">सभी Enrollments दिखाएं</option>
-          <option value="paid">केवल Paid Enrollments</option>
-          <option value="submitted">Review बाकी (Submitted)</option>
-          <option value="approved">Approved Certificates</option>
-        </select>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;flex:1;justify-content:flex-end;">
+          <input type="text" id="search-enroll" class="search-inp" placeholder="नाम, Cert No, या Roll No खोजें..." oninput="renderEnrollments()">
+          <select id="filter-status" style="max-width:220px;" onchange="renderEnrollments()">
+            <option value="all">सभी Enrollments दिखाएं</option>
+            <option value="paid">केवल Paid Enrollments</option>
+            <option value="submitted">Review बाकी (Submitted)</option>
+            <option value="approved">Approved Certificates</option>
+          </select>
+        </div>
       </div>
       <table>
         <thead>
           <tr>
             <th>Student Details</th>
-            <th>Course & Dates</th>
-            <th>Payment & Ref</th>
+            <th>Course &amp; Dates</th>
+            <th>Payment &amp; Ref</th>
             <th>Work Status</th>
             <th>Actions</th>
           </tr>
@@ -114,24 +137,28 @@
           <div><label>Domain *</label><input id="b-domain" required placeholder="Jaise: Information Technology"></div>
           <div><label>Duration (Weeks) *</label><input id="b-weeks" type="number" min="1" value="4" required></div>
           <div><label>Total Hours *</label><input id="b-hours" type="number" min="10" value="120" required></div>
-          <div><label>Credits</label><input id="b-credits" type="number" min="1" value="4"></div>
+          <div><label>Credits *</label><input id="b-credits" type="number" min="1" value="4" required></div>
           <div><label>Mode *</label><select id="b-mode"><option value="Online">Online</option><option value="Hybrid">Hybrid</option><option value="Offline">Offline</option></select></div>
           <div><label>Fees (Rupees में) *</label><input id="b-rupees" type="number" min="1" value="299" required></div>
+          <div><label>Batch Start Date *</label><input id="b-start" type="date" required></div>
+          <div><label>Batch End Date *</label><input id="b-end" type="date" required></div>
+          <div><label>Certificate Issue Date *</label><input id="b-issue" type="date" required></div>
         </div>
-        <button type="submit" class="btn" style="margin-top:1rem;">+ नया Batch Publish करें</button>
+        <button type="submit" id="add-batch-btn" class="btn" style="margin-top:1rem;">+ नया Batch Publish करें</button>
       </form>
     </div>
 
     <div class="card">
-      <h2>उपलब्ध Internship Batches (Price / Status Edit)</h2>
+      <h2>उपलब्ध Internship Batches (Price / Dates / Status Edit)</h2>
       <table>
         <thead>
           <tr>
-            <th>Title & Domain</th>
-            <th>Duration / Hours / Mode</th>
+            <th>Title &amp; Domain</th>
+            <th>Duration / Hours / Credits</th>
+            <th>Issue Date</th>
             <th>Fees (₹)</th>
             <th>Status</th>
-            <th>Update</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody id="batch-tbody"></tbody>
@@ -159,18 +186,35 @@
       </table>
     </div>
   </section>
+
+  <!-- TAB 4: ALL REGISTERED STUDENTS -->
+  <section id="tab-students" hidden>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">सभी पंजीकृत छात्र (Registered Students Directory)</h2>
+        <input type="text" id="search-stu" class="search-inp" placeholder="नाम, कॉलेज या मोबाइल खोजें..." oninput="renderStudents()">
+      </div>
+      <table>
+        <thead><tr><th>Name &amp; Phone</th><th>College &amp; University</th><th>Course &amp; Session</th><th>Roll / Reg No</th></tr></thead>
+        <tbody id="stu-tbody"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <!-- MODAL: LOGS REVIEW & CERTIFICATE APPROVE -->
 <div class="modal-bg" id="review-modal">
   <div class="modal">
     <div class="modal-head">
-      <h3 style="margin:0;color:var(--brand);" id="m-title">Student Logs & Approval</h3>
+      <h3 style="margin:0;color:var(--brand);" id="m-title">Student Logs &amp; Approval</h3>
       <button type="button" class="btn btn-red btn-sm" onclick="closeModal()">Close ✕</button>
     </div>
     <div id="m-student-info" style="background:#f8fafc;padding:0.9rem;border-radius:8px;margin-bottom:1rem;font-size:0.92rem;"></div>
 
-    <h4 style="margin:0 0 0.5rem;">Daily Logbook Entries</h4>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.5rem;">
+      <h4 style="margin:0;">Daily Logbook Entries</h4>
+      <button type="button" class="btn btn-sm" onclick="approveAllLogs()">✓ सभी Logs एक साथ Approve करें</button>
+    </div>
     <div style="overflow-x:auto;margin-bottom:1.2rem;">
       <table style="min-width:600px;">
         <thead><tr><th>Date</th><th>Activity</th><th>Status</th><th>Action</th></tr></thead>
@@ -199,7 +243,10 @@
           </select>
         </div>
       </div>
-      <button type="button" class="btn" style="margin-top:0.9rem;" onclick="saveCertDecision()">Status Save & Certificate Approve करें</button>
+      <div style="margin-top:0.9rem;display:flex;gap:0.7rem;flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="saveCertDecision()">Status Save &amp; Certificate Approve करें</button>
+        <a id="m-print-link" href="#" target="_blank" class="btn btn-gold" hidden>🎓 Certificate Preview / Print करें</a>
+      </div>
     </div>
   </div>
 </div>
@@ -212,7 +259,15 @@
   let allCerts = [];
   let allBatches = [];
   let allReferrers = [];
+  let allStudents = [];
   let activeCert = null;
+
+  // Default dates set karein naye batch form me
+  const todayStr = new Date().toISOString().split("T")[0];
+  const plus30 = new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0];
+  document.getElementById("b-start").value = todayStr;
+  document.getElementById("b-end").value = plus30;
+  document.getElementById("b-issue").value = plus30;
 
   document.getElementById("logout-btn").onclick = async () => {
     await sb.auth.signOut();
@@ -222,7 +277,7 @@
   window.switchTab = function(tabName, btn) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    ["enrollments", "batches", "referrers"].forEach(t => {
+    ["enrollments", "batches", "referrers", "students"].forEach(t => {
       document.getElementById("tab-" + t).hidden = (t !== tabName);
     });
   };
@@ -231,36 +286,48 @@
 
   async function loadAllAdminData() {
     const [stuRes, certRes, batchRes, refRes] = await Promise.all([
-      sb.from("students").select("id", { count: "exact", head: true }),
+      sb.from("students").select("*").order("created_at", { ascending: false }),
       sb.from("certificates")
-        .select("*, students(full_name, phone, college_name, roll_no, course_branch), internships(title, domain, duration_weeks, total_hours)")
+        .select("*, students(full_name, phone, college_name, roll_no, reg_no, course_branch), internships(title, domain, duration_weeks, total_hours, fee_paise)")
         .order("created_at", { ascending: false }),
       sb.from("internships").select("*").order("created_at", { ascending: false }),
       sb.from("referrers").select("*").order("created_at", { ascending: false })
     ]);
 
+    allStudents = stuRes.data || [];
     allCerts = certRes.data || [];
     allBatches = batchRes.data || [];
     allReferrers = refRes.data || [];
 
-    document.getElementById("st-students").textContent = stuRes.count || 0;
-    document.getElementById("st-paid").textContent = allCerts.filter(c => c.payment_status === "paid").length;
+    const paidCerts = allCerts.filter(c => c.payment_status === "paid");
+    const totalRupees = paidCerts.reduce((sum, c) => sum + Math.round((c.internships?.fee_paise || 0) / 100), 0);
+
+    document.getElementById("st-students").textContent = allStudents.length;
+    document.getElementById("st-paid").textContent = paidCerts.length;
+    document.getElementById("st-revenue").textContent = "₹" + totalRupees.toLocaleString("en-IN");
     document.getElementById("st-review").textContent = allCerts.filter(c => c.work_status === "submitted").length;
     document.getElementById("st-approved").textContent = allCerts.filter(c => c.work_status === "approved").length;
 
     renderEnrollments();
     renderBatches();
     renderReferrers();
+    renderStudents();
   }
 
   window.renderEnrollments = function() {
     const filter = document.getElementById("filter-status").value;
+    const q = (document.getElementById("search-enroll").value || "").trim().toLowerCase();
     const tbody = document.getElementById("enroll-tbody");
 
     const filtered = allCerts.filter(c => {
-      if (filter === "paid") return c.payment_status === "paid";
-      if (filter === "submitted") return c.work_status === "submitted";
-      if (filter === "approved") return c.work_status === "approved";
+      if (filter === "paid" && c.payment_status !== "paid") return false;
+      if (filter === "submitted" && c.work_status !== "submitted") return false;
+      if (filter === "approved" && c.work_status !== "approved") return false;
+      if (q) {
+        const s = c.students || {};
+        const hay = `${s.full_name || ""} ${s.roll_no || ""} ${s.phone || ""} ${c.certificate_no || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
 
@@ -282,7 +349,7 @@
           </td>
           <td>
             <strong>${i.title || "-"}</strong><br>
-            <small>Cert No: ${c.certificate_no || "-"}</small><br>
+            <small>Cert No: <strong>${c.certificate_no || "-"}</strong></small><br>
             <small>${fmtDate(c.start_date)} → ${fmtDate(c.end_date)}</small>
           </td>
           <td>
@@ -290,11 +357,13 @@
             <small>Ref: <strong>${c.referral_code || "Direct"}</strong></small>
           </td>
           <td>
-            <span class="badge b-${c.work_status}">${c.work_status}</span><br>
-            <small style="color:#475569;">Logbook Review</small>
+            <span class="badge b-${c.work_status}">${c.work_status}</span>
           </td>
-          <td>
-            <button class="btn btn-dark btn-sm" onclick="openReviewModal('${c.id}')">Logs & Approve</button>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-dark btn-sm" onclick="openReviewModal('${c.id}')">Logs &amp; Approve</button>
+            ${c.work_status === "approved" && c.certificate_no
+              ? `<a href="../certificate.html?cert=${encodeURIComponent(c.certificate_no)}" target="_blank" class="btn btn-gold btn-sm">Print</a>`
+              : ""}
           </td>
         </tr>
       `;
@@ -303,20 +372,28 @@
 
   window.renderBatches = function() {
     const tbody = document.getElementById("batch-tbody");
+    if (!allBatches.length) {
+      tbody.innerHTML = `<tr><td colspan="6">कोई batch नहीं है।</td></tr>`;
+      return;
+    }
     tbody.innerHTML = allBatches.map(b => {
       const rupees = Math.round((b.fee_paise || 0) / 100);
       return `
         <tr>
-          <td><strong>${b.title}</strong><br><small>${b.domain || "-"}</small></td>
-          <td>${b.duration_weeks} Weeks / ${b.total_hours} Hrs / ${b.mode || "Online"}</td>
-          <td><input type="number" id="fee-${b.id}" value="${rupees}" style="width:95px;"></td>
+          <td><strong>${b.title}</strong><br><small>${b.domain || "-"} (${b.mode || "Online"})</small></td>
+          <td>${b.duration_weeks} Weeks / ${b.total_hours} Hrs / ${b.credits || 4} Cr</td>
+          <td><input type="date" id="iss-${b.id}" value="${b.issue_date || todayStr}" style="width:140px;"></td>
+          <td><input type="number" id="fee-${b.id}" value="${rupees}" style="width:90px;"></td>
           <td>
-            <select id="act-${b.id}" style="width:110px;">
+            <select id="act-${b.id}" style="width:105px;">
               <option value="true" ${b.is_active ? "selected" : ""}>Active</option>
               <option value="false" ${!b.is_active ? "selected" : ""}>Hidden</option>
             </select>
           </td>
-          <td><button class="btn btn-sm" onclick="updateBatch('${b.id}')">Save</button></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" onclick="updateBatch('${b.id}')">Save</button>
+            <button class="btn btn-red btn-sm" onclick="deleteBatch('${b.id}')">Del</button>
+          </td>
         </tr>
       `;
     }).join("");
@@ -325,19 +402,35 @@
   window.updateBatch = async function(id) {
     const rupees = parseInt(document.getElementById("fee-" + id).value, 10) || 299;
     const isActive = document.getElementById("act-" + id).value === "true";
+    const issueDate = document.getElementById("iss-" + id).value || todayStr;
     const { error } = await sb.from("internships").update({
       fee_paise: rupees * 100,
-      is_active: isActive
+      is_active: isActive,
+      issue_date: issueDate
     }).eq("id", id);
 
     if (error) alert("Error: " + error.message);
     else { alert("Batch update ho gaya!"); loadAllAdminData(); }
   };
 
+  window.deleteBatch = async function(id) {
+    if (!confirm("Kya aap is batch ko delete karna chahte hain? (Agar students enrolled hain to Hidden karna behtar hai)")) return;
+    const { error } = await sb.from("internships").delete().eq("id", id);
+    if (error) alert("Delete nahi ho saka (Students enrolled ho sakte hain, ise Hidden kar dein): " + error.message);
+    else loadAllAdminData();
+  };
+
   document.getElementById("new-batch-form").onsubmit = async (e) => {
     e.preventDefault();
+    const btn = document.getElementById("add-batch-btn");
+    btn.disabled = true;
+
     const rupees = parseInt(document.getElementById("b-rupees").value, 10) || 299;
-    const { error } = await sb.from("internships").insert({
+    const startVal = document.getElementById("b-start").value || todayStr;
+    const endVal = document.getElementById("b-end").value || plus30;
+    const issueVal = document.getElementById("b-issue").value || endVal;
+
+    const payload = {
       title: document.getElementById("b-title").value.trim(),
       domain: document.getElementById("b-domain").value.trim(),
       duration_weeks: parseInt(document.getElementById("b-weeks").value, 10),
@@ -345,10 +438,25 @@
       credits: parseInt(document.getElementById("b-credits").value, 10) || 4,
       mode: document.getElementById("b-mode").value,
       fee_paise: rupees * 100,
+      start_date: startVal,
+      end_date: endVal,
+      issue_date: issueVal,
       is_active: true
-    });
-    if (error) alert("Error: " + error.message);
-    else { e.target.reset(); alert("Naya batch add ho gaya!"); loadAllAdminData(); }
+    };
+
+    const { error } = await sb.from("internships").insert(payload);
+    btn.disabled = false;
+
+    if (error) {
+      alert("Error: " + error.message);
+    } else {
+      e.target.reset();
+      document.getElementById("b-start").value = todayStr;
+      document.getElementById("b-end").value = plus30;
+      document.getElementById("b-issue").value = plus30;
+      alert("Naya Internship Batch safaltapoorvak publish ho gaya!");
+      loadAllAdminData();
+    }
   };
 
   window.renderReferrers = function() {
@@ -383,6 +491,24 @@
     else { e.target.reset(); alert("Referral code add ho gaya!"); loadAllAdminData(); }
   };
 
+  window.renderStudents = function() {
+    const q = (document.getElementById("search-stu").value || "").trim().toLowerCase();
+    const tbody = document.getElementById("stu-tbody");
+    const list = allStudents.filter(s => {
+      if (!q) return true;
+      return `${s.full_name || ""} ${s.phone || ""} ${s.college_name || ""} ${s.roll_no || ""}`.toLowerCase().includes(q);
+    });
+    if (!list.length) { tbody.innerHTML = `<tr><td colspan="4">कोई छात्र नहीं मिला।</td></tr>`; return; }
+    tbody.innerHTML = list.map(s => `
+      <tr>
+        <td><strong>${s.full_name || "-"}</strong><br><small>📞 ${s.phone || "-"}</small></td>
+        <td>${s.college_name || "-"}<br><small>${s.university_name || "-"}</small></td>
+        <td>${s.course_branch || "-"} ${s.major ? `(${s.major})` : ""}<br><small>Session: ${s.session || "-"}</small></td>
+        <td>Roll: <strong>${s.roll_no || "-"}</strong><br><small>Reg: ${s.reg_no || "-"}</small></td>
+      </tr>
+    `).join("");
+  };
+
   // Review Modal Functions
   window.openReviewModal = async function(certId) {
     activeCert = allCerts.find(c => c.id === certId);
@@ -393,12 +519,20 @@
     document.getElementById("m-title").textContent = `${s.full_name || "Student"} — ${i.title || ""}`;
     document.getElementById("m-student-info").innerHTML = `
       <strong>College:</strong> ${s.college_name || "-"} | <strong>Roll No:</strong> ${s.roll_no || "-"} |
-      <strong>Certificate No:</strong> ${activeCert.certificate_no || "-"}
+      <strong>Reg No:</strong> ${s.reg_no || "-"} | <strong>Certificate No:</strong> ${activeCert.certificate_no || "-"}
     `;
 
-    document.getElementById("m-start-date").value = activeCert.start_date || new Date().toISOString().split("T")[0];
+    document.getElementById("m-start-date").value = activeCert.start_date || todayStr;
     document.getElementById("m-end-date").value = activeCert.end_date || "";
     document.getElementById("m-work-status").value = activeCert.work_status || "in_progress";
+
+    const printLink = document.getElementById("m-print-link");
+    if (activeCert.work_status === "approved" && activeCert.certificate_no) {
+      printLink.href = `../certificate.html?cert=${encodeURIComponent(activeCert.certificate_no)}`;
+      printLink.hidden = false;
+    } else {
+      printLink.hidden = true;
+    }
 
     document.getElementById("review-modal").classList.add("open");
     await loadModalLogs(certId);
@@ -425,6 +559,15 @@
       </tr>
     `).join("");
   }
+
+  window.approveAllLogs = async function() {
+    if (!activeCert) return;
+    const { error } = await sb.from("daily_logs")
+      .update({ status: "approved", remarks: "Verified by Mentor", reviewed_at: new Date().toISOString() })
+      .eq("certificate_id", activeCert.id);
+    if (error) alert("Error: " + error.message);
+    else await loadModalLogs(activeCert.id);
+  };
 
   window.reviewSingleLog = async function(logId, status) {
     const remarks = status === "rejected" ? prompt("Reject karne ka kaaran (Remarks):") : "Verified by Mentor";
