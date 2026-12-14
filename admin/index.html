@@ -140,9 +140,7 @@
           <div><label>Credits *</label><input id="b-credits" type="number" min="1" value="4" required></div>
           <div><label>Mode *</label><select id="b-mode"><option value="Online">Online</option><option value="Hybrid">Hybrid</option><option value="Offline">Offline</option></select></div>
           <div><label>Fees (Rupees में) *</label><input id="b-rupees" type="number" min="1" value="299" required></div>
-          <div><label>Batch Start Date *</label><input id="b-start" type="date" required></div>
-          <div><label>Batch End Date *</label><input id="b-end" type="date" required></div>
-          <div><label>Certificate Issue Date *</label><input id="b-issue" type="date" required></div>
+          <div><label>Issue Date *</label><input id="b-issue" type="date" required></div>
         </div>
         <button type="submit" id="add-batch-btn" class="btn" style="margin-top:1rem;">+ नया Batch Publish करें</button>
       </form>
@@ -262,12 +260,8 @@
   let allStudents = [];
   let activeCert = null;
 
-  // Default dates set karein naye batch form me
   const todayStr = new Date().toISOString().split("T")[0];
-  const plus30 = new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0];
-  document.getElementById("b-start").value = todayStr;
-  document.getElementById("b-end").value = plus30;
-  document.getElementById("b-issue").value = plus30;
+  document.getElementById("b-issue").value = todayStr;
 
   document.getElementById("logout-btn").onclick = async () => {
     await sb.auth.signOut();
@@ -426,9 +420,7 @@
     btn.disabled = true;
 
     const rupees = parseInt(document.getElementById("b-rupees").value, 10) || 299;
-    const startVal = document.getElementById("b-start").value || todayStr;
-    const endVal = document.getElementById("b-end").value || plus30;
-    const issueVal = document.getElementById("b-issue").value || endVal;
+    const issueVal = document.getElementById("b-issue").value || todayStr;
 
     const payload = {
       title: document.getElementById("b-title").value.trim(),
@@ -438,8 +430,6 @@
       credits: parseInt(document.getElementById("b-credits").value, 10) || 4,
       mode: document.getElementById("b-mode").value,
       fee_paise: rupees * 100,
-      start_date: startVal,
-      end_date: endVal,
       issue_date: issueVal,
       is_active: true
     };
@@ -451,9 +441,7 @@
       alert("Error: " + error.message);
     } else {
       e.target.reset();
-      document.getElementById("b-start").value = todayStr;
-      document.getElementById("b-end").value = plus30;
-      document.getElementById("b-issue").value = plus30;
+      document.getElementById("b-issue").value = todayStr;
       alert("Naya Internship Batch safaltapoorvak publish ho gaya!");
       loadAllAdminData();
     }
