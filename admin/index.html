@@ -95,7 +95,7 @@
             <th>Student Details</th>
             <th>Course & Dates</th>
             <th>Payment & Ref</th>
-            <th>Work Status & Report</th>
+            <th>Work Status</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -291,7 +291,7 @@
           </td>
           <td>
             <span class="badge b-${c.work_status}">${c.work_status}</span><br>
-            ${c.report_url ? `<a href="${c.report_url}" target="_blank" style="font-size:0.82rem;font-weight:700;color:var(--accent);">📄 View Final Report</a>` : "<small>Report pending</small>"}
+            <small style="color:#475569;">Logbook Review</small>
           </td>
           <td>
             <button class="btn btn-dark btn-sm" onclick="openReviewModal('${c.id}')">Logs & Approve</button>
@@ -393,8 +393,7 @@
     document.getElementById("m-title").textContent = `${s.full_name || "Student"} — ${i.title || ""}`;
     document.getElementById("m-student-info").innerHTML = `
       <strong>College:</strong> ${s.college_name || "-"} | <strong>Roll No:</strong> ${s.roll_no || "-"} |
-      <strong>Certificate No:</strong> ${activeCert.certificate_no || "-"}<br>
-      <strong>Report Link:</strong> ${activeCert.report_url ? `<a href="${activeCert.report_url}" target="_blank">${activeCert.report_url}</a>` : "Abhi jama nahi hui"}
+      <strong>Certificate No:</strong> ${activeCert.certificate_no || "-"}
     `;
 
     document.getElementById("m-start-date").value = activeCert.start_date || new Date().toISOString().split("T")[0];
